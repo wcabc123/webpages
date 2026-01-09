@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>统战数据展示中心</title>
+    <!-- 引入外部资源 -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+    <link
+      href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- 传统CSS样式 -->
+    <style>
+      /* 全局样式 */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Microsoft Yahei", "微软雅黑", Arial, sans-serif;
+      }
+
+      /* 隐藏所有滚动条 */
+      ::-webkit-scrollbar {
+        display: none;
+      }
+
+      html,
+      body {
+        height: 100vh;
+        overflow: hidden;
+        background-color: #eef2f6;
+        color: #1a2332;
+      }
+      /* 主容器 */
+      .main-container {
+        display: grid;
+        grid-template-columns: 25% 50% 25%;
+        grid-template-rows: 100%;
+        height: calc(100vh);
+        padding: 10px;
+        gap: 10px;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      /* 通用卡片样式 */
+      .card {
+        background-color: #ffffff;
+        border-radius: 6px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        padding: 12px;
+        margin-bottom: 10px;
+        border: 1px solid #e5e8eb;
+      }
+
+      .card .card-title {
+        font-size: 14px;
+        font-weight: bold;
+        color: #0052cc;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #0052cc;
+      }
+
+      .card .card-title i {
+        margin-right: 8px;
+        font-size: 16px;
+      }
+
+      /* 左侧区域 */
+      .left-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      /* 左侧模块1：本年度学习占比 */
+      .study-ratio-card {
+        flex: 1;
+      }
+
+      .chart-container {
+        width: 100%;
+        height: calc(100% - 30px);
+      }
+
+      /* 左侧模块2：统战对象学习排名TOP5 */
+      .rank-top5-card {
+        flex: 1;
+      }
+
+      .rank-list {
+        height: calc(100% - 30px);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+      }
+
+      .rank-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        background-color: #f5f7fa;
+        border-radius: 4px;
+        margin-bottom: 6px;
+        border-left: 3px solid #0052cc;
+      }
+
+      .rank-item .rank-num {
+        display: flex;
+        align-items: center;
+      }
+
+      .rank-item .num {
+        width: 22px;
+        height: 22px;
+        background: linear-gradient(135deg, #0052cc 0%, #0066ff 100%);
+        color: #ffffff;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 22px;
+        font-size: 12px;
+        font-weight: bold;
+        margin-right: 10px;
+        box-shadow: 0 2px 4px rgba(0, 82, 204, 0.3);
+      }
+
+      .rank-item .name {
+        font-size: 12px;
+        color: #1a2332;
+      }
+
+      .rank-item .count {
+        font-size: 13px;
+        font-weight: bold;
+        color: #0052cc;
+      }
+
+      /* 左侧模块3：预留区域 */
+      .extend-card {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .extend-card .empty-tip {
+        font-size: 12px;
+        color: #999999;
+      }
+
+      /* 中间区域 */
+      .middle-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      /* 中间模块1：总体情况数据 */
+      .overview-card {
+        height: 25%;
+      }
+
+      .overview-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        height: calc(100% - 30px);
+        gap: 8px;
+      }
+
+      .overview-item {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e8edf2 100%);
+        border-radius: 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        border: 1px solid #d9e0e7;
+      }
+
+      .overview-item .label {
+        font-size: 12px;
+        color: #5a6570;
+        margin-bottom: 6px;
+      }
+
+      .overview-item .value {
+        font-size: 20px;
+        font-weight: bold;
+        color: #0052cc;
+      }
+
+      .overview-item .unit {
+        font-size: 12px;
+        color: #0052cc;
+        margin-left: 2px;
+      }
+
+      /* 中间模块2：学习平台排名（全国地图） */
+      .map-card {
+        height: 40%;
+      }
+
+      .area-select {
+        display: flex;
+        align-items: center;
+        margin-bottom: 8px;
+        color: #165dff;
+        font-weight: 500;
+        font-size: 12px;
+      }
+
+      .area-select .area-item {
+        cursor: pointer;
+        padding: 5px 12px;
+        border-radius: 4px;
+        background-color: #f5f7fa;
+        transition: all 0.3s;
+        border: 1px solid #d9e0e7;
+      }
+
+      .area-select .area-item:hover {
+        background-color: #0052cc;
+        color: #ffffff;
+        border-color: #0052cc;
+      }
+
+      .area-select .arrow {
+        margin: 0 8px;
+        color: #0052cc;
+      }
+
+      .map-content {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        height: calc(100% - 30px - 20px);
+        gap: 8px;
+      }
+
+      .map-container {
+        width: 100%;
+        height: 100%;
+      }
+
+      .map-data {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .data-group {
+        background-color: #f5f7fa;
+        border-radius: 6px;
+        padding: 10px;
+        flex: 1;
+        border: 1px solid #d9e0e7;
+      }
+
+      .data-group .group-title {
+        font-size: 12px;
+        font-weight: bold;
+        color: #0052cc;
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #d9e0e7;
+      }
+
+      .data-item {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        margin-bottom: 4px;
+      }
+
+      .data-item .value {
+        font-weight: bold;
+      }
+
+      /* 中间模块3：运行相关图表 */
+      .operation-card {
+        height: 35%;
+      }
+
+      .operation-charts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        height: calc(100% - 30px);
+        gap: 8px;
+      }
+
+      .chart-subtitle {
+        font-size: 12px;
+        color: #5a6570;
+        margin-bottom: 6px;
+        font-weight: 500;
+      }
+
+      /* 右侧区域 */
+      .right-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      /* 右侧模块1-3：资源/基地/师资体系 */
+      .system-card {
+        flex: 1;
+      }
+
+      .system-data {
+        height: calc(100% - 30px);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .system-chart {
+        flex: 4;
+      }
+
+      .system-list {
+        flex: 3;
+        font-size: 11px;
+        color: #666666;
+        padding-top: 5px;
+      }
+
+      .system-list .list-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 3px 0;
+        border-bottom: 1px solid #eeeeee;
+      }
+
+      .system-list .list-item:last-child {
+        border-bottom: none;
+      }
+
+      .system-list .percent {
+        color: #0052cc;
+        font-weight: bold;
+      }
+
+      .system-list .title-label {
+        font-size: 12px;
+        color: #0052cc;
+        font-weight: bold;
+        margin: 8px 0 4px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 主容器 -->
+    <div class="main-container">
+      <!-- 左侧面板 -->
+      <div class="left-panel">
+        <!-- 左侧模块1：本年度学习占比 -->
+        <div class="card study-ratio-card">
+          <div class="card-title">
+            <i class="fa fa-pie-chart"></i>本年度学习占比（总平台）
+          </div>
+          <div class="chart-container" id="studyRatioChart"></div>
+        </div>
+
+        <!-- 左侧模块2：统战对象学习排名TOP5 -->
+        <div class="card rank-top5-card">
+          <div class="card-title">
+            <i class="fa fa-trophy"></i>统战对象学习排名TOP5（总平台）
+          </div>
+          <div class="rank-list">
+            <div class="rank-item">
+              <div class="rank-num">
+                <span class="num">1</span>
+                <span class="name">民主党派成员</span>
+              </div>
+              <span class="count">128,640</span>
+            </div>
+            <div class="rank-item">
+              <div class="rank-num">
+                <span class="num">2</span>
+                <span class="name">无党派人士</span>
+              </div>
+              <span class="count">97,210</span>
+            </div>
+            <div class="rank-item">
+              <div class="rank-num">
+                <span class="num">3</span>
+                <span class="name">党外知识分子</span>
+              </div>
+              <span class="count">84,530</span>
+            </div>
+            <div class="rank-item">
+              <div class="rank-num">
+                <span class="num">4</span>
+                <span class="name">少数民族代表人士</span>
+              </div>
+              <span class="count">62,180</span>
+            </div>
+            <div class="rank-item">
+              <div class="rank-num">
+                <span class="num">5</span>
+                <span class="name">宗教界代表人士</span>
+              </div>
+              <span class="count">49,820</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 左侧模块3：预留扩展区域 -->
+        <div class="card extend-card">
+          <div class="card-title">
+            <i class="fa fa-ellipsis-h"></i>扩展数据区
+          </div>
+          <div class="empty-tip">可添加更多数据维度</div>
+        </div>
+      </div>
+
+      <!-- 中间面板 -->
+      <div class="middle-panel">
+        <!-- 中间模块1：总体情况数据 -->
+        <div class="card overview-card">
+          <div class="card-title">
+            <i class="fa fa-dashboard"></i>总平台总体情况
+          </div>
+          <div class="overview-grid">
+            <div class="overview-item">
+              <div class="label">学习矩阵（总平台）</div>
+              <div class="value">31<span class="unit">个</span></div>
+            </div>
+            <div class="overview-item">
+              <div class="label">注册用户数（总平台）</div>
+              <div class="value">352,268<span class="unit">人</span></div>
+            </div>
+            <div class="overview-item">
+              <div class="label">课程总数（总平台）</div>
+              <div class="value">2,500<span class="unit">门</span></div>
+            </div>
+            <div class="overview-item">
+              <div class="label">共享课程（总平台）</div>
+              <div class="value">356<span class="unit">门</span></div>
+            </div>
+            <div class="overview-item">
+              <div class="label">共享基地（总平台）</div>
+              <div class="value">98<span class="unit">个</span></div>
+            </div>
+            <div class="overview-item">
+              <div class="label">共享师资（总平台）</div>
+              <div class="value">256<span class="unit">人</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中间模块2：学习平台排名（全国地图） -->
+        <div class="card map-card">
+          <div class="card-title">
+            <i class="fa fa-map"></i>学习平台排名（分平台·当年）
+          </div>
+          <!-- 地区选择 -->
+          <div class="area-select">
+            <div class="area-item" onclick="backToNational()">全国</div>
+            <i class="fa fa-angle-right arrow"></i>
+            <div
+              class="area-item"
+              id="provinceTitle"
+              onclick="filterMapMarkersByCategory('all')"
+            >
+              北京
+            </div>
+          </div>
+          <div class="map-content">
+            <div class="map-container" id="mapChart"></div>
+            <div class="map-data">
+              <div class="data-group">
+                <div class="group-title">当年学习情况</div>
+                <div class="data-item">
+                  <span>学习人数：</span>
+                  <span class="value">352,268</span>
+                </div>
+                <div class="data-item">
+                  <span>获得总学时：</span>
+                  <span class="value">12,589,630</span>
+                </div>
+                <div class="data-item">
+                  <span>网络自学学时：</span>
+                  <span class="value">11,896,500</span>
+                </div>
+                <div class="data-item">
+                  <span>网络专题班学时：</span>
+                  <span class="value">693,130</span>
+                </div>
+                <div class="data-item">
+                  <span>人均学时：</span>
+                  <span class="value">35.7小时</span>
+                </div>
+              </div>
+              <div class="data-group">
+                <div class="group-title">当年资源情况</div>
+                <div class="data-item">
+                  <span>课程数：</span>
+                  <span class="value">2,500</span>
+                </div>
+                <div class="data-item">
+                  <span>专栏数：</span>
+                  <span class="value">186</span>
+                </div>
+                <div class="data-item">
+                  <span>网络专题班：</span>
+                  <span class="value">128</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中间模块3：运行相关图表 -->
+        <div class="card operation-card">
+          <div class="card-title">
+            <i class="fa fa-line-chart"></i>平台运行数据（总平台）
+          </div>
+          <div class="operation-charts">
+            <div>
+              <div class="chart-subtitle">
+                访问趋势（按年/月/日统计访问人次）
+              </div>
+              <div class="chart-container" id="visitTrendChart"></div>
+            </div>
+            <div>
+              <div class="chart-subtitle">终端占比（PC端/H5/APP）</div>
+              <div class="chart-container" id="terminalChart"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧面板 -->
+      <div class="right-panel">
+        <!-- 右侧模块1：课程资源体系 -->
+        <div class="card system-card">
+          <div class="card-title">
+            <i class="fa fa-book"></i>课程资源体系（总/分平台）
+          </div>
+          <div class="system-data">
+            <div
+              class="system-chart chart-container"
+              id="courseSystemChart"
+            ></div>
+            <div class="system-list">
+              <div class="list-item">
+                <span>理论政策类</span>
+                <span class="percent">1,250门 (50%)</span>
+              </div>
+              <div class="list-item">
+                <span>党史党建类</span>
+                <span class="percent">500门 (20%)</span>
+              </div>
+              <div class="list-item">
+                <span>业务能力类</span>
+                <span class="percent">500门 (20%)</span>
+              </div>
+              <div class="list-item">
+                <span>文化素养类</span>
+                <span class="percent">250门 (10%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧模块2：教学基地体系 -->
+        <div class="card system-card">
+          <div class="card-title">
+            <i class="fa fa-building"></i>教学基地体系（总/分平台）
+          </div>
+          <div class="system-data">
+            <div
+              class="system-chart chart-container"
+              id="baseSystemChart"
+            ></div>
+            <div class="system-list">
+              <div class="list-item">
+                <span>红色教育基地</span>
+                <span class="percent">49个 (50%)</span>
+              </div>
+              <div class="list-item">
+                <span>实践教育基地</span>
+                <span class="percent">29个 (30%)</span>
+              </div>
+              <div class="list-item">
+                <span>综合教育基地</span>
+                <span class="percent">20个 (20%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧模块3：师资信息体系 -->
+        <div class="card system-card">
+          <div class="card-title">
+            <i class="fa fa-user-circle"></i
+            >师资信息体系（总/分平台·按职称/年龄）
+          </div>
+          <div class="system-data">
+            <div
+              style="
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                height: 60%;
+                gap: 5px;
+              "
+            >
+              <div class="chart-container" id="teacherTitleChart"></div>
+              <div class="chart-container" id="teacherAgeChart"></div>
+            </div>
+            <div class="system-list">
+              <div class="title-label">按职称</div>
+              <div class="list-item">
+                <span>正高级</span>
+                <span class="percent">64人 (25%)</span>
+              </div>
+              <div class="list-item">
+                <span>副高级</span>
+                <span class="percent">128人 (50%)</span>
+              </div>
+              <div class="list-item">
+                <span>中级及以下</span>
+                <span class="percent">64人 (25%)</span>
+              </div>
+              <div class="title-label">按年龄</div>
+              <div class="list-item">
+                <span>35岁及以下</span>
+                <span class="percent">51人 (20%)</span>
+              </div>
+              <div class="list-item">
+                <span>36-50岁</span>
+                <span class="percent">128人 (50%)</span>
+              </div>
+              <div class="list-item">
+                <span>51岁及以上</span>
+                <span class="percent">77人 (30%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // 初始化ECharts实例
+      function initChart(id, option) {
+        const dom = document.getElementById(id);
+        const chart = echarts.init(dom);
+        chart.setOption(option);
+        window.addEventListener("resize", () => chart.resize());
+        return chart;
+      }
+
+      // 左侧模块1：本年度学习占比
+      initChart("studyRatioChart", {
+        tooltip: { trigger: "item" },
+        series: [
+          {
+            type: "pie",
+            radius: ["40%", "70%"],
+            data: [
+              { value: 85, name: "自主学习（总平台）" },
+              { value: 15, name: "网络专题班（总平台）" },
+            ],
+            label: {
+              show: true,
+              position: "outside",
+              formatter: "{b}: {c}%",
+              fontSize: 11,
+            },
+            itemStyle: {
+              color: function (params) {
+                return ["#0052CC", "#0066FF"][params.dataIndex];
+              },
+            },
+          },
+        ],
+      });
+
+      // 中间模块2：全国地图
+      initChart("mapChart", {
+        tooltip: { trigger: "item" },
+        visualMap: {
+          min: 0,
+          max: 500000,
+          left: "left",
+          top: "bottom",
+          text: ["高", "低"],
+          calculable: true,
+          inRange: { color: ["#D9E8F5", "#0052CC"] },
+          textStyle: { fontSize: 10, color: "#1A2332" },
+        },
+        series: [
+          {
+            name: "学习人数",
+            type: "map",
+            map: "china",
+            roam: false,
+            label: { show: true, fontSize: 10 },
+            data: [
+              { name: "北京", value: 352268 },
+              { name: "上海", value: 285600 },
+              { name: "广东", value: 428900 },
+              { name: "江苏", value: 386500 },
+              { name: "浙江", value: 325800 },
+              { name: "山东", value: 368900 },
+            ],
+          },
+        ],
+      });
+
+      // 中间模块3：访问趋势
+      initChart("visitTrendChart", {
+        tooltip: { trigger: "axis" },
+        grid: { left: "3%", right: "4%", bottom: "3%", containLabel: true },
+        xAxis: {
+          type: "category",
+          boundaryGap: false,
+          data: [
+            "1月",
+            "2月",
+            "3月",
+            "4月",
+            "5月",
+            "6月",
+            "7月",
+            "8月",
+            "9月",
+            "10月",
+            "11月",
+            "12月",
+          ],
+          axisLabel: { fontSize: 10 },
+        },
+        yAxis: {
+          type: "value",
+          name: "访问人次",
+          axisLabel: { fontSize: 10 },
+          nameTextStyle: { fontSize: 10 },
+        },
+        series: [
+          {
+            name: "访问人次",
+            type: "line",
+            smooth: true,
+            data: [
+              12000, 15000, 18000, 16000, 20000, 22000, 25000, 28000, 26000,
+              24000, 27000, 30000,
+            ],
+            lineStyle: { color: "#0052CC", width: 3 },
+            itemStyle: { color: "#0052CC" },
+            areaStyle: {
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: "rgba(0, 82, 204, 0.4)" },
+                { offset: 1, color: "rgba(0, 82, 204, 0.05)" },
+              ]),
+            },
+          },
+        ],
+      });
+
+      // 中间模块3：终端占比
+      initChart("terminalChart", {
+        tooltip: { trigger: "item" },
+        series: [
+          {
+            type: "pie",
+            radius: ["40%", "70%"],
+            data: [
+              { value: 65, name: "PC端" },
+              { value: 25, name: "H5" },
+              { value: 10, name: "APP" },
+            ],
+            label: {
+              show: true,
+              position: "outside",
+              formatter: "{b}: {c}%",
+              fontSize: 11,
+            },
+            itemStyle: {
+              color: function (params) {
+                return ["#0052CC", "#0066FF", "#3385FF"][params.dataIndex];
+              },
+            },
+          },
+        ],
+      });
+
+      // 右侧模块1：课程资源体系
+      initChart("courseSystemChart", {
+        tooltip: { trigger: "item" },
+        series: [
+          {
+            type: "pie",
+            radius: ["40%", "70%"],
+            data: [
+              { value: 1250, name: "理论政策类" },
+              { value: 500, name: "党史党建类" },
+              { value: 500, name: "业务能力类" },
+              { value: 250, name: "文化素养类" },
+            ],
+            label: { show: false },
+            itemStyle: {
+              color: function (params) {
+                return ["#0052CC", "#0066FF", "#3385FF", "#66A3FF"][
+                  params.dataIndex
+                ];
+              },
+            },
+          },
+        ],
+      });
+
+      // 右侧模块2：教学基地体系
+      initChart("baseSystemChart", {
+        tooltip: { trigger: "item" },
+        series: [
+          {
+            type: "pie",
+            radius: ["40%", "70%"],
+            data: [
+              { value: 49, name: "红色教育基地" },
+              { value: 29, name: "实践教育基地" },
+              { value: 20, name: "综合教育基地" },
+            ],
+            label: { show: false },
+            itemStyle: {
+              color: function (params) {
+                return ["#0052CC", "#0066FF", "#3385FF"][params.dataIndex];
+              },
+            },
+          },
+        ],
+      });
+
+      // 右侧模块3：师资信息体系 - 职称
+      initChart("teacherTitleChart", {
+        tooltip: { trigger: "item" },
+        series: [
+          {
+            type: "pie",
+            radius: ["40%", "70%"],
+            data: [
+              { value: 64, name: "正高级" },
+              { value: 128, name: "副高级" },
+              { value: 64, name: "中级及以下" },
+            ],
+            label: { show: false },
+            itemStyle: {
+              color: function (params) {
+                return ["#0052CC", "#0066FF", "#3385FF"][params.dataIndex];
+              },
+            },
+          },
+        ],
+      });
+
+      // 右侧模块3：师资信息体系 - 年龄
+      initChart("teacherAgeChart", {
+        tooltip: { trigger: "item" },
+        series: [
+          {
+            type: "pie",
+            radius: ["40%", "70%"],
+            data: [
+              { value: 51, name: "35岁及以下" },
+              { value: 128, name: "36-50岁" },
+              { value: 77, name: "51岁及以上" },
+            ],
+            label: { show: false },
+            itemStyle: {
+              color: function (params) {
+                return ["#0052CC", "#0066FF", "#3385FF"][params.dataIndex];
+              },
+            },
+          },
+        ],
+      });
+
+      // 地区切换函数
+      function backToNational() {
+        document.getElementById("provinceTitle").innerText = "全国";
+        // 可添加地图切换逻辑
+      }
+
+      function filterMapMarkersByCategory(category) {
+        // 可添加分类筛选逻辑
+        console.log("筛选分类：", category);
+      }
+
+      // 窗口大小适配
+      window.addEventListener("resize", function () {
+        // 重新调整所有图表大小
+        echarts
+          .getInstanceByDom(document.getElementById("studyRatioChart"))
+          .resize();
+        echarts.getInstanceByDom(document.getElementById("mapChart")).resize();
+        echarts
+          .getInstanceByDom(document.getElementById("visitTrendChart"))
+          .resize();
+        echarts
+          .getInstanceByDom(document.getElementById("terminalChart"))
+          .resize();
+        echarts
+          .getInstanceByDom(document.getElementById("courseSystemChart"))
+          .resize();
+        echarts
+          .getInstanceByDom(document.getElementById("baseSystemChart"))
+          .resize();
+        echarts
+          .getInstanceByDom(document.getElementById("teacherTitleChart"))
+          .resize();
+        echarts
+          .getInstanceByDom(document.getElementById("teacherAgeChart"))
+          .resize();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>统战要闻专栏</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "微软雅黑", sans-serif;
+      }
+      .container {
+        background: white;
+        border-radius: 12px;
+        padding: 15px;
+        display: flex;
+        gap: 20px;
+        max-width: 1400px;
+        margin: 10px auto;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+      }
+      /* 左侧要闻列表 */
+      .news-list {
+        gap: 20px;
+        width: 70%;
+        margin-right: 40px;
+      }
+      .news-list h2 {
+        font-size: 25px;
+        color: #333;
+        padding-bottom: 8px;
+        border-bottom: 3px solid #005ea6;
+        margin-bottom: 15px;
+      }
+      .news-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+      }
+      .news-item::before {
+        content: "•";
+        color: #f00;
+        font-size: 18px;
+        margin-right: 8px;
+      }
+      .news-item .title {
+        flex: 1;
+        font-size: 20px;
+        color: #333;
+      }
+      .news-item .date {
+        font-size: 16px;
+        color: #666;
+        width: 100px;
+        text-align: right;
+      }
+      /* 右侧推荐栏 */
+      .side-bar {
+        flex: 1;
+        width: 35%;
+        background-color: #f6f3ee;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+      }
+      .side-item {
+        margin: 20px 20px;
+        position: relative;
+        border: 1px solid rgb(230, 150, 150);
+      }
+      .side-item img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      .side-item .top-arrow {
+        position: absolute;
+        top: 5px;
+        right: 10px;
+        color: #fff;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- 左侧要闻列表 -->
+      <div class="news-list">
+        <div>
+          <h2>调查问卷</h2>
+          <div class="news-item">
+            <a class="title"
+              >2025年度全国统一战线工作整体开展成效与公众满意度调查问卷</a
+            >
+            <div class="date">2025.12.05</div>
+          </div>
+          <div class="news-item">
+            <a class="title"
+              >新的社会阶层人士职业发展现状与政策需求专项调研问卷</a
+            >
+            <div class="date">2025.12.03</div>
+          </div>
+          <div class="news-item">
+            <a class="title">全国民营经济发展营商环境综合评价与优化建议调查</a>
+            <div class="date">2025.11.30</div>
+          </div>
+          <div class="news-item">
+            <a class="title">基层统战工作创新实践模式与落地成效专项问卷调查</a>
+            <div class="date">2025.11.28</div>
+          </div>
+          <div class="news-item">
+            <a class="title">党外知识分子参政议政渠道建设与效能提升问卷调查</a>
+            <div class="date">2025.11.22</div>
+          </div>
+          <div class="news-item">
+            <a class="title"
+              >民族团结进步创建工作群众满意度与需求导向问卷调查</a
+            >
+            <div class="date">2025.11.15</div>
+          </div>
+          <div class="news-item">
+            <a class="title">侨务工作服务海外侨胞与归国创业发展需求问卷调查</a>
+            <div class="date">2025.11.08</div>
+          </div>
+          <div class="news-item">
+            <a class="title"
+              >新时代统战干部队伍专业素养与能力建设情况专项调研</a
+            >
+            <div class="date">2025.11.25</div>
+          </div>
+          <div class="news-item">
+            <a class="title"
+              >宗教界爱国爱教实践与和谐寺观教堂建设情况问卷调查</a
+            >
+            <div class="date">2025.11.05</div>
+          </div>
+          <div class="news-item">
+            <a class="title"
+              >民营经济人士理想信念教育与营商环境优化需求问卷调查</a
+            >
+            <div class="date">2025.10.30</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧推荐栏 -->
+      <div class="side-bar">
+        <div
+          style="
+            width: 100%;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+            margin-bottom: 10px;
+          "
+        >
+          <div
+            style="
+              width: 20px; /* 关键：边框实现的图形需设width:0 */
+              height: 0;
+              border-bottom: 10px solid #544e4e;
+              border-left: 10px solid transparent;
+              border-right: 10px solid transparent;
+            "
+          ></div>
+        </div>
+        <div class="side-item">
+          <img
+            src="https://www.zytzb.gov.cn/zytzb/imageDir/2025/10/img_pc_site/2025102216573275412.png"
+            alt="走进民企看“质”变"
+          />
+        </div>
+        <div class="side-item">
+          <div class="top-arrow">↑</div>
+          <img
+            src="https://www.zytzb.gov.cn/zytzb/imageDir/2025/08/img_pc_site/2025082515105928744.png"
+            alt="学习贯彻党的二十届三中全会精神"
+          />
+        </div>
+        <div class="side-item">
+          <img
+            src="https://www.zytzb.gov.cn/zytzb/imageDir/2025/09/img_pc_site/2025093010190286507.png"
+            alt="新时代新作为"
+          />
+        </div>
+      </div>
+    </div>
+    <script>
+      // 自动调整高度逻辑
+      function resetHeight() {
+        const height = Math.max(
+            document.body.scrollHeight,
+            document.documentElement.scrollHeight,
+            document.body.offsetHeight,
+            document.documentElement.offsetHeight
+        );
+        
+        if (window.parent) {
+            window.parent.postMessage({
+                type: 'resize',
+                height: height + 20
+            }, '*');
+        }
+      }
+
+      // 监听内容变化
+      const resizeObserver = new ResizeObserver(entries => {
+        window.requestAnimationFrame(() => {
+            resetHeight();
+        });
+      });
+      resizeObserver.observe(document.body);
+      
+      // 初始加载触发
+      window.addEventListener('load', resetHeight);
+
+      // 监听来自父页面的消息
+      window.addEventListener('message', function(event) {
+        if (event.data && event.data.type === 'requestHeight') {
+            resetHeight();
+        }
+      });
+    </script>
+  </body>
+</html>

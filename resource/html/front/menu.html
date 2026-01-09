@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+  <head>
+    <!-- META SECTION -->
+    <title>全国统一战线网络学习平台</title>
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta content="always" name="referrer" />
+    <meta name="theme-color" content="#22518d" />
+    <link rel="icon" href="../../../../favicon.ico" type="image/x-icon" />
+    <!-- END META SECTION -->
+
+    <!-- CSS INCLUDE -->
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="../../../defaults/css/united-front/united-front-menu.css"
+    />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="../../../defaults/css/common/mcustomscrollbar/jquery.mCustomScrollbar.css"
+    />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="../../../defaults/css/common/swiper/swiper.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+    />
+    <!-- EOF CSS INCLUDE -->
+  </head>
+
+  <body>
+    <div class="uf-home-page">
+      <!-- 顶部导航 -->
+      <div style="position: sticky; top: 0; left: 0; width: 100%; z-index: 999">
+        <header
+          class="uf-header"
+          style="
+            color: #c8102e;
+            padding: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            /* height: 150px; */
+            /* 先设置白色背景色，再叠加背景图（背景图透明区域会显示白色） */
+            background-color: #ffffff;
+            background-image: url(https://rs1.solution9.net/zysy.org.cn/header_bg.png?v=1);
+            background-position: top center;
+            background-repeat: no-repeat;
+          "
+        >
+          <div
+            class="header-container"
+            style="
+              max-width: 1400px;
+              margin: 0 auto;
+              display: flex;
+              flex-direction: column;
+              padding: 15px 30px;
+              gap: 15px;
+            "
+          >
+            <div
+              class="header-top"
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                width: 100%;
+              "
+            >
+              <div
+                class="logo-section"
+                style="display: flex; align-items: center; gap: 15px"
+              >
+                <div class="logo-text" style="color: #c8102e">
+                  <h1
+                    style="
+                      font-size: 28px;
+                      font-weight: bold;
+                      margin: 0;
+                      letter-spacing: 2px;
+                      color: #c8102e;
+                    "
+                  >
+                    全国统一战线网络学习平台
+                  </h1>
+                  <p
+                    class="subtitle"
+                    style="
+                      font-size: 14px;
+                      margin: 5px 0 0;
+                      opacity: 0.9;
+                      letter-spacing: 1px;
+                      color: #c8102e;
+                    "
+                  >
+                    National United Front Online Learning Platform
+                  </p>
+                </div>
+              </div>
+
+              <div
+                class="header-actions"
+                style="
+                  color: #c8102e;
+                  display: flex;
+                  align-items: center;
+                  gap: 12px;
+                "
+              >
+                <div
+                  class="search-box"
+                  style="position: relative; color: #c8102e"
+                >
+                  <input
+                    type="text"
+                    placeholder="搜索课程..."
+                    class="search-input"
+                    style="
+                      color: #333;
+                      padding: 8px 40px 8px 15px;
+                      border: 1px solid #ddd;
+                      border-radius: 20px;
+                      background: #fff;
+                      width: 220px;
+                      transition: all 0.3s ease;
+                      font-size: 14px;
+                      outline: none;
+                      -webkit-text-fill-color: #333;
+                      opacity: 1;
+                    "
+                    onfocus="this.style.borderColor='#22518d'; this.style.width='240px';"
+                    onblur="this.style.borderColor='#ddd'; this.style.width='220px';"
+                  />
+                  <i
+                    class="fa fa-search search-icon"
+                    style="
+                      position: absolute;
+                      right: 12px;
+                      top: 50%;
+                      transform: translateY(-50%);
+                      color: #999;
+                      cursor: pointer;
+                      font-size: 14px;
+                    "
+                  ></i>
+                </div>
+                <button
+                  class="ai-assistant-btn"
+                  style="
+                    background: #fff;
+                    color: #22518d;
+                    border: 1px solid #22518d;
+                    padding: 6px 12px;
+                    border-radius: 20px;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    display: flex;
+                    align-items: center;
+                    gap: 5px;
+                    font-size: 13px;
+                  "
+                  onmouseover="this.style.background='#f0f5ff'"
+                  onmouseout="this.style.background='#fff'"
+                >
+                  <i class="fa fa-comments"></i>
+                  <span>AI学习助手</span>
+                </button>
+                <button
+                  class="login-btn"
+                  style="
+                    background: #22518d;
+                    color: white;
+                    border: none;
+                    padding: 8px 20px;
+                    border-radius: 20px;
+                    font-weight: bold;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    font-size: 13px;
+                  "
+                  onmouseover="this.style.background='#1a4072'"
+                  onmouseout="this.style.background='#22518d'"
+                >
+                  登录
+                </button>
+                <button
+                  class="user-center-btn"
+                  style="
+                    background: transparent;
+                    color: #22518d;
+                    border: 1px solid #22518d;
+                    padding: 6px 12px;
+                    border-radius: 20px;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    display: flex;
+                    align-items: center;
+                    gap: 5px;
+                    font-size: 13px;
+                  "
+                  onmouseover="this.style.background='#f0f5ff'"
+                  onmouseout="this.style.background='transparent'"
+                  data-page="personal_info"
+                  onclick="switchTab(this)"
+                >
+                  <i class="fa fa-user-circle"></i>
+                  <span>个人中心</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="header-nav-container">
+          <!-- 导航核心结构 -->
+          <div class="header-nav">
+            <nav class="main-nav">
+              <!-- 首页 -->
+              <div class="nav-item" data-page="home" onclick="switchTab(this)">
+                首页
+                <span class="nav-active-line"></span>
+              </div>
+
+              <!-- 资讯公告（带子菜单） -->
+              <div class="nav-item nav-dropdown">
+                <span class="nav-dropdown-trigger" data-page="news" onclick="switchTab(this)">资讯公告</span>
+                <span class="nav-active-line"></span>
+                <ul class="nav-dropdown-menu">
+                  <li><div data-page="news" onclick="switchTab(this)">统战要闻</div></li>
+                  <li><div data-page="questions" onclick="switchTab(this)">调查问卷</div></li>
+                </ul>
+              </div>
+
+              <!-- 课程 -->
+              <div class="nav-item" data-page="knowledge" onclick="switchTab(this)">
+                知识中心
+                <span class="nav-active-line"></span>
+              </div>
+
+              <!-- 专栏 -->
+              <div class="nav-item" data-page="column" onclick="switchTab(this)">
+                直播
+                <span class="nav-active-line"></span>
+              </div>
+
+              <!-- 班级 -->
+              <div class="nav-item" data-page="classes" onclick="switchTab(this)">
+                班级
+                <span class="nav-active-line"></span>
+              </div>
+
+              <!-- 数据中心 -->
+              <div class="nav-item nav-dropdown">
+                <span class="nav-dropdown-trigger" data-page="data_center" onclick="switchTab(this)">数据中心</span>
+                <span class="nav-active-line"></span>
+                <ul class="nav-dropdown-menu">
+                  <li><div data-page="data_center" onclick="switchTab(this)">学习数据</div></li>
+                  <li><div data-page="data_center_1" onclick="switchTab(this)">资源数据</div></li>
+                </ul>
+              </div>
+              <!-- 共建共享资源库（带子菜单） -->
+              <div class="nav-item nav-dropdown" id="nav-share-wrap">
+                <span
+                  class="nav-dropdown-trigger"
+                  data-page="courses"
+                  onclick="switchTab(this)"
+                  >共建共享资源库</span
+                >
+                <span class="nav-active-line nav-active-line--long"></span>
+                <ul class="nav-dropdown-menu">
+                  <li>
+                    <div data-page="courses" onclick="switchTab(this)">
+                      全国统一战线课程资源库
+                    </div>
+                  </li>
+                  <li>
+                    <div data-page="bases" onclick="switchTab(this)">
+                      全国统一战线教学基地库
+                    </div>
+                  </li>
+                  <li>
+                    <div data-page="teachers" onclick="switchTab(this)">
+                      全国统一战线师资信息库
+                    </div>
+                  </li>
+                </ul>
+              </div>
+              <!-- 工作台 -->
+              <div class="nav-item" data-page="work_space" onclick="switchTab(this)">
+                工作台
+                <span class="nav-active-line"></span>
+              </div>
+            </nav>
+            <nav
+              class="main-nav"
+              style="justify-content: flex-end; margin-right: 80px;"
+            >
+
+              <!-- 网络学习矩阵 -->
+              <div
+                class="nav-item"
+                data-page="viewport"
+                id="nav-learning-matrix"
+                onclick="switchTab(this)"
+              >
+              <span
+                  style="font-weight: 700; color: #ffd700; font-size: large"
+                  >网络学习矩阵</span
+                >
+                <span class="nav-active-line nav-active-line--long"></span>
+              </div>
+            </nav>
+          </div>
+
+          <!-- 整合式CSS样式 -->
+          <style>
+            /* 容器初始化 */
+            .header-nav-container {
+              width: 100%;
+              background-color: #22518d;
+              position: sticky;
+              top: 90px;
+              z-index: 999;
+              /* box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+              transition: box-shadow 0.3s ease; */
+            }
+
+            /* 导航头部样式（无需修改，原属性已满足靠左） */
+            .header-nav {
+              display: flex;
+              justify-content: flex-start; /* 容器内元素默认靠左，无需改动 */
+              max-width: 1400px;
+              margin: 0 auto;
+            }
+
+            /* 主导航容器（修正属性+保持原有左侧间距） */
+            .main-nav {
+              display: flex;
+              gap: 0;
+              max-width: 1400px;
+              width: 100%;
+              padding: 0;
+              margin-left: 80px; /* 保留原左侧80px间距，可按需调整 */
+              align-items: center;
+              /* 若想让导航项在容器内更靠左，可添加 justify-content: flex-start（flex默认就是此值，可省略） */
+              justify-content: flex-start;
+            }
+
+            /* 导航项基础样式 */
+            .nav-item {
+              color: white;
+              text-decoration: none;
+              padding: 12px 25px;
+              border-radius: 0;
+              transition: all 0.3s ease;
+              font-size: 20px;
+              font-weight: 400;
+              position: relative;
+              text-align: center;
+              border-left: 1px solid rgba(255, 255, 255, 0.455);
+              border-right: 1px solid rgba(255, 255, 255, 0.455);
+              white-space: nowrap;
+              cursor: pointer;
+            }
+            /* 最后一个导航项取消右侧边框 */
+            /* .nav-item:last-child {
+              border-right: none;
+            } */
+
+            /* 导航项hover状态 */
+            .nav-item:hover {
+              background: rgba(255, 255, 255, 0.1);
+            }
+
+            /* 导航项激活状态 */
+            .nav-item.active {
+              background: rgba(255, 255, 255, 0.15) !important;
+              font-weight: 500;
+            }
+
+            /* 激活状态下划线（默认宽度） */
+            .nav-active-line {
+              position: absolute;
+              bottom: 0;
+              left: 50%;
+              transform: translateX(-50%);
+              width: 40px;
+              height: 3px;
+              background: #fff;
+              display: none;
+            }
+            /* 长文本导航项下划线 */
+            .nav-active-line--long {
+              width: 60px;
+            }
+            /* 激活时显示下划线 */
+            .nav-item.active .nav-active-line {
+              display: block;
+            }
+
+            /* 子菜单容器（下拉菜单） */
+            .nav-dropdown {
+              position: relative;
+            }
+            /* 子菜单触发元素 */
+            .nav-dropdown-trigger {
+              display: block;
+              width: 100%;
+              height: 100%;
+            }
+            /* 子菜单样式 */
+            .nav-dropdown-menu {
+              display: none;
+              position: absolute;
+              top: 100%;
+              left: 0;
+              background-color: #fff;
+              border: 1px solid rgba(0, 0, 0, 0.1);
+              box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+              list-style: none;
+              padding: 8px 0;
+              min-width: 100px;
+              z-index: 1000;
+              margin: 0;
+            }
+            /* 子菜单项样式 */
+            .nav-dropdown-menu li {
+              padding: 0;
+            }
+            .nav-dropdown-menu li div {
+              color: #333;
+              text-decoration: none;
+              padding: 8px 16px;
+              display: block;
+              transition: background 0.2s ease;
+              white-space: nowrap;
+              text-align: left; /* 新增该属性，强制文字靠左对齐 */
+              font-size: medium;
+            }
+            .nav-dropdown-menu li div:hover {
+              background-color: #f0f5ff;
+              color: #22518d;
+            }
+            /* 鼠标悬浮显示子菜单 */
+            .nav-dropdown:hover .nav-dropdown-menu {
+              display: block;
+            }
+
+            /* 内容区域最小高度 */
+            .tab-content {
+              min-height: 500px;
+            }
+
+            /* 响应式适配：小屏幕横向滚动 */
+            @media (max-width: 1200px) {
+              .header-nav {
+                justify-content: flex-start;
+                overflow-x: auto;
+                padding-bottom: 2px;
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+              }
+              .header-nav::-webkit-scrollbar {
+                display: none;
+              }
+              .main-nav {
+                margin-left: 20px;
+              }
+            }
+          </style>
+
+          <!-- 整合式JS脚本 -->
+          <script>
+            (function () {
+              // 1. 导航激活函数
+              function setActive(el) {
+                // 移除所有导航项激活状态
+                document.querySelectorAll(".nav-item").forEach((item) => {
+                  item.classList.remove("active");
+                  item.style.background = "transparent";
+                  const line = item.querySelector(".nav-active-line");
+                  if (line) line.style.display = "none";
+                });
+                // 给当前项添加激活状态
+                el.classList.add("active");
+                el.style.background = "rgba(255, 255, 255, 0.15)";
+                const activeLine = el.querySelector(".nav-active-line");
+                if (activeLine) activeLine.style.display = "block";
+              }
+
+              // // 3. 页面加载自动激活对应导航
+              // window.onload = function () {
+              //   const currentUrl = window.location.href;
+              //   const navPathMap = {
+              //     "home.html": "nav-home",
+              //     "important-news.html": "nav-news-wrap",
+              //     "notice.html": "nav-news-wrap",
+              //     "classes.html": "classes",
+              //     "live-center.html": "nav-live",
+              //     "class-center.html": "nav-classroom",
+              //     "united-front-knowledge.html": "nav-share-wrap",
+              //     "united-front-bases.html": "nav-share-wrap",
+              //     "united-front-teachers.html": "nav-share-wrap",
+              //     "service-center.html": "nav-service",
+              //     "viewport.html": "nav-viewport",
+              //   };
+
+              //   for (const [path, navId] of Object.entries(navPathMap)) {
+              //     if (currentUrl.includes(path)) {
+              //       const targetEl = document.getElementById(navId);
+              //       if (targetEl) setActive(targetEl);
+              //       break;
+              //     }
+              //   }
+              // };
+
+              // 4. 滚动监听优化粘性导航阴影
+              let lastScrollTop = 0;
+              window.addEventListener(
+                "scroll",
+                function () {
+                  const headerNav = document.querySelector(".header-nav");
+                  const currentScrollTop =
+                    window.pageYOffset || document.documentElement.scrollTop;
+                  lastScrollTop = currentScrollTop;
+                },
+                { passive: true }
+              );
+
+              // 5. 修正：绑定导航项点击事件
+              document.querySelectorAll(".nav-item").forEach((item) => {
+                item.addEventListener("click", function (e) {
+                  // 检查被点击的元素 (e.target) 是否是 <a> 标签
+                  if (e.target.tagName !== "A") {
+                    // 如果点击的不是 <a> 标签，则阻止默认行为（防止跳转到 href="#" 或其他非预期跳转）
+                    // 并执行激活逻辑
+                    e.preventDefault();
+                    setActive(this);
+                    // 触发学习矩阵功能
+                    // if (this.id === "nav-learning-matrix") {
+                    //   showLearningMatrix();
+                    // }
+                  }
+                  // 如果点击的是 <a> 标签，则不执行 e.preventDefault()，
+                  // 允许浏览器进行正常的页面跳转
+                });
+              });
+
+              // 6. 子菜单项点击时同步激活父导航
+              document
+                .querySelectorAll(".nav-dropdown-menu a")
+                .forEach((link) => {
+                  link.addEventListener("click", function (e) {
+                    // 可选：如果希望点击子菜单项后也高亮父级导航，取消下面两行的注释
+                    // const parentNav = this.closest(".nav-item"); // 改用 nav-item 更通用
+                    // if (parentNav) setActive(parentNav);
+                    // 注意：如果激活父级，可能会干扰上面的跳转逻辑，
+                    // 因为事件冒泡到父级时，如果父级不是 A 标签，仍会执行 setActive。
+                    // 所以通常子菜单点击只负责跳转即可。
+                  });
+                });
+            })();
+          </script>
+        </div>
+      </div>
+      <!-- 2. 主体内容容器 -->
+      <!-- 内容区块（id仅用于被定位，无硬编码关联） -->
+      <div id="home" class="tab-content" style="display: block;">
+        <iframe
+          id="iframe-home"
+          src="../../../resource/html/front/home.html"
+          width="100%"
+          frameborder="0"
+          scrolling="no"
+        ></iframe>
+      </div>
+      <!-- 要闻 -->
+      <div id="news" class="tab-content" style="display: none">
+        <iframe
+          id="iframe-news"
+          src="../../../resource/html/front/news.html"
+          width="100%"
+          frameborder="0"
+          scrolling="no"
+        ></iframe>
+      </div>
+      <!-- 问卷 -->
+      <div id="questions" class="tab-content" style="display: none">
+        <iframe
+          id="iframe-questions"
+          src="../../../resource/html/front/questions.html"
+          width="100%"
+          frameborder="0"
+          scrolling="no"
+        ></iframe>
+      </div>
+      <!-- 课程 -->
+      <div id="knowledge" class="tab-content" style="display: none">
+        <iframe
+          id="iframe-knowledge"
+          src="../../../resource/html/front/knowledge.html"
+          width="100%"
+          frameborder="0"
+          scrolling="no"
+        ></iframe>
+      </div>
+      <!-- 班级 -->
+      <div id="classes" class="tab-content" style="display: none">
+        <iframe
+          id="iframe-classes"
+          src="../../../resource/html/front/classes.html"
+          width="100%"
+          frameborder="0"
+          scrolling="no"
+        ></iframe>
+      </div>
+      <!-- 专栏 -->
+      <div id="column" class="tab-content" style="display: none">
+        <iframe
+          id="iframe-column"
+          src="../../../resource/html/front/column.html"
+          width="100%"
+          frameborder="0"
+          scrolling="no"
+        ></iframe>
+      </div>
+            <!-- 数据中心 -->
+      <div id="data_center" class="tab-content" style="display: none">
+        <iframe
+          id="iframe-data_center"
+          src="../../../resource/html/front/data_center/index_new.html"
+          width="100%"
+          frameborder="0"
+          scrolling="no"
+        ></iframe>
+      </div>
+      <div id="data_center_1" class="tab-content" style="display: none">
+        <iframe
+          id="iframe-data_center_1"
+          src="../../../resource/html/front/data_center/index.html"
+          width="100%"
+          frameborder="0"
+          scrolling="no"
+        ></iframe>
+      </div>
+      <!-- 课程播放 -->
+        <div id="course_playback" class="tab-content" style="display: none">
+        <iframe
+          id="iframe-course_playback"
+          src="../../../resource/html/front/course_playback.html"
+          width="100%"
+          frameborder="0"
+          scrolling="no"
+        ></iframe>
+      </div>
+      <div id="courses" class="tab-content" style="display: none">
+                <!-- 复用公共标签栏样式 -->
+        <div class="shared-tab-bar">
+          <div
+            data-page="courses"
+            onclick="switchTab(this)"
+            class="shared-tab-item"
+            style="font-weight: 600; color: #22518d"
+          >
+            全国统一战线课程资源库
+          </div>
+          <div
+            data-page="bases"
+            onclick="switchTab(this)"
+            class="shared-tab-item"
+          >
+            全国统一战线教学基地库
+          </div>
+          <div
+            data-page="teachers"
+            onclick="switchTab(this)"
+            class="shared-tab-item"
+          >
+            全国统一战线师资信息库
+          </div>
+        </div>
+        <!-- 课程库 iframe -->
+        <iframe
+          id="iframe-courses"
+          src="../../../resource/html/front/courses.html"
+          width="100%"
+          frameborder="0"
+          scrolling="no"
+        ></iframe>
+      </div>
+      <div id="bases" class="tab-content" style="display: none">
+                <!-- 复用公共标签栏样式 -->
+        <div class="shared-tab-bar">
+          <div
+            data-page="courses"
+            onclick="switchTab(this)"
+            class="shared-tab-item"
+          >
+            全国统一战线课程资源库
+          </div>
+          <div
+            data-page="bases"
+            onclick="switchTab(this)"
+            class="shared-tab-item"
+            style="font-weight: 600; color: #22518d"
+          >
+            全国统一战线教学基地库
+          </div>
+          <div
+            data-page="teachers"
+            onclick="switchTab(this)"
+            class="shared-tab-item"
+            
+          >
+            全国统一战线师资信息库
+          </div>
+        </div>
+        <!-- 教学基地 iframe -->
+        <iframe
+          id="iframe-bases"
+          src="../../../resource/html/front/bases.html"
+          width="100%"
+          frameborder="0"
+          scrolling="no"
+        ></iframe>
+      </div>
+      <div id="teachers" class="tab-content" style="display: none">
+        <!-- 复用公共标签栏样式 -->
+        <div class="shared-tab-bar">
+          <div
+            data-page="courses"
+            onclick="switchTab(this)"
+            class="shared-tab-item"
+          >
+            全国统一战线课程资源库
+          </div>
+          <div
+            data-page="bases"
+            onclick="switchTab(this)"
+            class="shared-tab-item"
+          >
+            全国统一战线教学基地库
+          </div>
+          <div
+            data-page="teachers"
+            onclick="switchTab(this)"
+            class="shared-tab-item"
+            style="font-weight: 600; color: #22518d"
+          >
+            全国统一战线师资信息库
+          </div>
+        </div>
+        <!-- 师资库 iframe -->
+        <iframe
+          id="iframe-teachers"
+          src="../../../resource/html/front/teachers.html"
+          width="100%"
+          frameborder="0"
+          scrolling="no"
+        ></iframe>
+      </div>
+      <div id="viewport" class="tab-content" style="display: none">
+        <!-- 网络学习矩阵 iframe -->
+        <iframe
+          id="iframe-viewport"
+          src="../../../resource/html/front/viewport.html"
+          width="100%"
+          frameborder="0"
+          scrolling="no"
+        ></iframe>
+      </div>
+      <div id="work_space" class="tab-content" style="display: none">
+        <!-- 工作台 iframe -->
+        <iframe
+          id="iframe-work_space"
+          src="../../../resource/html/front/work_space.html"
+          width="100%"
+          frameborder="0"
+          scrolling="no"
+        ></iframe>
+      </div>
+      <div id="personal_info" class="tab-content" style="display: none">
+        <!-- 个人中心 iframe -->
+        <iframe
+          id="iframe-personal_info"
+          src="../../../resource/html/front/personal_info.html"
+          width="100%"
+          frameborder="0"
+          scrolling="no"
+        ></iframe>
+      </div>
+      <style>
+        /* 共享标签栏公共样式，避免重复内联样式 */
+        .shared-tab-bar {
+          display: flex;
+          align-items: center;
+          gap: 2px;
+          background-color: #f5f7fa;
+          border-radius: 8px;
+          max-width: 1400px;
+          margin: 0 auto;
+          padding:0px 20px;
+        }
+        /* 共享标签项样式 */
+        .shared-tab-item {
+          flex: 1;
+          text-align: center;
+          padding: 12px 8px;
+          cursor: pointer;
+          border-radius: 6px;
+          background-color: #ffffff;
+          color: #333333;
+          font-size: 18px;
+          font-weight: 500;
+          transition: all 0.2s ease;
+          border: 1px solid #e5e7eb;
+        }
+        /* 标签激活状态样式 */
+        .shared-tab-item.active {
+          font-weight: 600;
+          background-color: #f0f2f5;
+          border-color: #c9cdd0;
+        }
+      </style>
+      <script>
+        // 页面加载完成后初始化
+        document.addEventListener("DOMContentLoaded", function () {
+          // 默认显示首页
+          const homeContent = document.getElementById("home");
+          if (homeContent) {
+            homeContent.style.display = "block";
+          }
+          
+          // 默认激活首页导航
+          const homeNav = document.querySelector('.nav-item[data-page="home"]');
+          if (homeNav) {
+            homeNav.classList.add("active");
+            const activeLine = homeNav.querySelector(".nav-active-line");
+            if (activeLine) activeLine.style.display = "block";
+          }
+          
+          // 初始化首页iframe高度
+          const homeIframe = document.getElementById("iframe-home");
+          if (homeIframe) {
+            homeIframe.style.height = "600px";
+            homeIframe.onload = function () {
+              adjustHeight("iframe-home");
+            };
+            // 延迟调整高度
+            setTimeout(() => adjustHeight("iframe-home"), 300);
+            setTimeout(() => adjustHeight("iframe-home"), 800);
+          }
+
+          // 监听来自iframe的调整高度消息
+          window.addEventListener('message', function(event) {
+            if (event.data && event.data.type === 'resize' && event.data.height) {
+              // 找到发送消息的iframe
+              const iframes = document.querySelectorAll('iframe');
+              iframes.forEach(iframe => {
+                if (iframe.contentWindow === event.source) {
+                  const newHeight = Math.max(event.data.height, 500);
+                  iframe.style.height = newHeight + 'px';
+                  console.log(`收到resize消息，调整iframe[${iframe.id}]高度为: ${newHeight}px`);
+                }
+              });
+            }
+          });
+        });
+
+        // 切换标签页函数
+        function switchTab(el) {
+          console.log('切换标签:', el);
+          if (!el) return;
+          
+          const targetId = el.dataset.page;
+          if (!targetId) {
+            console.warn("标签缺少 data-page 属性");
+            return;
+          }
+
+          // 1. 隐藏所有内容
+          document.querySelectorAll(".tab-content").forEach((contentEl) => {
+            contentEl.style.display = "none";
+          });
+          
+          // 2. 显示目标内容
+          const targetContent = document.getElementById(targetId);
+          if (!targetContent) {
+            console.warn(`未找到id为${targetId}的内容容器`);
+            return;
+          }
+          targetContent.style.display = "block";
+
+          // 3. 更新导航激活状态
+          updateNavActive(targetId);
+
+          // 4. 更新共享标签栏激活状态
+          updateSharedTabActive(targetId);
+
+          // 5. 调整iframe高度
+          const iframeId = `iframe-${targetId}`;
+          const iframeEl = document.getElementById(iframeId);
+          if (iframeEl) {
+            // 不重置高度，而是请求子页面重新报告高度
+            if (iframeEl.contentWindow) {
+                iframeEl.contentWindow.postMessage({ type: 'requestHeight' }, '*');
+            }
+            
+            // 兼容旧逻辑：如果高度未设置，尝试调整
+            if (!iframeEl.style.height || iframeEl.style.height === '0px') {
+                 adjustHeight(iframeId);
+            }
+          }
+
+          // 特殊处理：点击工作台时，重置为首页
+          if (targetId === 'work_space') {
+            const wsIframe = document.getElementById('iframe-work_space');
+            if (wsIframe && wsIframe.contentWindow) {
+                wsIframe.contentWindow.postMessage('showHome', '*');
+            }
+          }
+          
+          console.log(`成功切换到：${targetId}`);
+        }
+
+        // 更新导航激活状态
+        function updateNavActive(targetId) {
+          // 移除所有导航项激活状态
+          document.querySelectorAll(".nav-item").forEach((item) => {
+            item.classList.remove("active");
+            item.style.background = "transparent";
+            const line = item.querySelector(".nav-active-line");
+            if (line) line.style.display = "none";
+          });
+          
+          // 查找对应的导航项并激活
+          // 优先查找直接匹配的导航项
+          let navItem = document.querySelector(`.nav-item[data-page="${targetId}"]`);
+          
+          // 如果没找到，查找包含该子菜单的父级导航
+          if (!navItem) {
+            const subMenuItem = document.querySelector(`.nav-dropdown-menu div[data-page="${targetId}"]`);
+            if (subMenuItem) {
+              navItem = subMenuItem.closest(".nav-item");
+            }
+          }
+          
+          // 激活找到的导航项
+          if (navItem) {
+            navItem.classList.add("active");
+            navItem.style.background = "rgba(255, 255, 255, 0.15)";
+            const activeLine = navItem.querySelector(".nav-active-line");
+            if (activeLine) activeLine.style.display = "block";
+          }
+        }
+
+        // 更新共享标签栏激活状态
+        function updateSharedTabActive(targetId) {
+          // 共建共享资源库的三个页面
+          const sharedPages = ["courses", "bases", "teachers"];
+          
+          if (sharedPages.includes(targetId)) {
+            // 重置所有共享标签样式
+            document.querySelectorAll(".shared-tab-item").forEach((tab) => {
+              tab.style.fontWeight = "500";
+              tab.style.color = "#333333";
+            });
+            
+            // 激活当前标签
+            document.querySelectorAll(`.shared-tab-item[data-page="${targetId}"]`).forEach((tab) => {
+              tab.style.fontWeight = "600";
+              tab.style.color = "#22518d";
+            });
+          }
+        }
+
+        // 高度调整函数
+        function adjustHeight(targetIframeId) {
+          if (!targetIframeId) {
+            console.warn("缺少目标iframe ID");
+            return;
+          }
+          
+          const iframeEle = document.getElementById(targetIframeId);
+          if (!iframeEle) {
+            console.warn(`未找到id为${targetIframeId}的iframe元素`);
+            return;
+          }
+          
+          try {
+            const iframeDocumentObj = iframeEle.contentDocument || iframeEle.contentWindow.document;
+            if (!iframeDocumentObj) {
+              console.warn(`iframe[${targetIframeId}]：无法获取内部document（可能跨域）`);
+              return;
+            }
+            
+            const htmlEl = iframeDocumentObj.documentElement;
+            const bodyEl = iframeDocumentObj.body;
+            
+            // 获取内容高度，取最大值以确保显示完整
+            let height = Math.max(
+                htmlEl.scrollHeight, 
+                htmlEl.offsetHeight, 
+                bodyEl.scrollHeight, 
+                bodyEl.offsetHeight
+            );
+            
+            // 确保最小高度为500px
+            height = Math.max(height, 500);
+            
+            iframeEle.style.height = `${height}px`;
+            console.log(`iframe[${targetIframeId}]高度更新为：${height}px`);
+          } catch (error) {
+            // 忽略跨域错误，由 postMessage 处理
+            if (error.name !== 'SecurityError' && !error.message.includes('Permission denied')) {
+                console.warn(`iframe[${targetIframeId}]高度调整异常（将等待子页面消息）：`, error);
+            }
+            // 不强制重置高度，避免覆盖已通过 postMessage 设置的高度
+            if (!iframeEle.style.height || iframeEle.style.height === '0px') {
+                iframeEle.style.height = "500px";
+            }
+          }
+        }
+      </script>
+
+      <!-- 底部 -->
+      <footer class="uf-footer">
+        <div class="footer-container">
+          <!-- 需要引入 Font Awesome CSS 文件 -->
+          <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+          />
+
+          <div class="footer-data">
+            <!-- 数据项 1: 网站访问量 -->
+            <div class="data-item">
+              <div class="data-icon">
+                <i class="fas fa-globe"></i>
+              </div>
+              <div class="data-text">
+                <p class="data-label">网站访问量</p>
+                <p class="data-value">33,392,321</p>
+              </div>
+            </div>
+
+            <!-- 数据项 2: 注册人数 -->
+            <div class="data-item">
+              <div class="data-icon">
+                <i class="fas fa-user-plus"></i>
+              </div>
+              <div class="data-text">
+                <p class="data-label">注册人数</p>
+                <p class="data-value">5,714,937</p>
+              </div>
+            </div>
+
+            <!-- 数据项 3: 今日访问量 -->
+            <div class="data-item">
+              <div class="data-icon">
+                <i class="fas fa-eye"></i>
+              </div>
+              <div class="data-text">
+                <p class="data-label">今日访问量</p>
+                <p class="data-value">115,353</p>
+              </div>
+            </div>
+
+            <!-- 数据项 4: 今日PC累计登录人数 -->
+            <div class="data-item">
+              <div class="data-icon">
+                <i class="fas fa-desktop"></i>
+              </div>
+              <div class="data-text">
+                <p class="data-label">今日PC累计登录人数</p>
+                <p class="data-value">99,087</p>
+              </div>
+            </div>
+
+            <!-- 数据项 5: 今日移动累计登录人数 -->
+            <div class="data-item">
+              <div class="data-icon">
+                <i class="fas fa-mobile-alt"></i>
+              </div>
+              <div class="data-text">
+                <p class="data-label">今日移动累计登录人数</p>
+                <p class="data-value">16,266</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="footer-info">
+            <!-- 版权行（跨两列） -->
+            <p class="copyright">全国统一战线网络学习平台版权所有</p>
+            <!-- 备案信息网格容器（两列布局，每行一条备案信息） -->
+            <div class="record-grid">
+              <!-- 第一行：京ICP备案 + 12027851号 -->
+              <span class="record-label">京ICP备案</span>
+              <span class="record-number">12027851号</span>
+              <!-- 第二行：京公网安备 + 110102000580 -->
+              <span class="record-label">京公网安备</span>
+              <span class="record-number">110102000580</span>
+            </div>
+          </div>
+        </div>
+
+        <style>
+          /* 底部容器样式 */
+          .uf-footer {
+            margin-top: 0;
+            padding-top: 10px;
+            background: linear-gradient(135deg, #1a4586 0%, #22518d 100%);
+            height: 100px;
+          }
+
+          .footer-container {
+            height: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 10px;
+            display: flex;
+          }
+
+          /* 数据区域样式 */
+          .footer-data {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding-bottom: 15px;
+          }
+
+          /* 单个数据项样式 */
+          .data-item {
+            display: flex;
+            align-items: left;
+            padding: 15px;
+          }
+
+          .data-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+          }
+          .data-icon {
+            color: #ffffff;
+            font-size: 28px;
+            margin-right: 5px;
+            width: 50px;
+            height: 50px;
+            justify-content: center;
+            align-items: center;
+            display: flex;
+          }
+          /* 文本样式 */
+          .data-text {
+            text-align: left;
+          }
+
+          .data-label {
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.4;
+          }
+
+          .data-value {
+            font-size: 16px;
+            font-weight: 500;
+            color: #ffffff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+          }
+
+          /* 信息区域样式 */
+          /* 外层容器 */
+          .footer-info {
+            text-align: left;
+            margin-right: 40px;
+            margin-left: auto;
+            padding-left: 20px;
+            max-width: 400px; /* 限制宽度，避免换行 */
+            border-left: #eee 2px solid;
+            height: 80px;
+          }
+
+          /* 版权文本 */
+          .copyright {
+            font-size: 16px;
+            font-weight: 500;
+            margin: 0 0 5px 0;
+            line-height: 1.4;
+            color: rgba(255, 255, 255, 0.9);
+          }
+
+          /* 备案信息网格容器（核心：两列固定布局） */
+          .record-grid {
+            display: grid;
+            /* 两列：标签列固定宽度，备案号列自适应，确保行列对齐 */
+            grid-template-columns: 100px 1fr;
+            /* 列间距（标签和备案号之间的距离） */
+            column-gap: 5px;
+            /* 行间距（两行备案信息之间的距离） */
+            row-gap: 5px;
+            /* 垂直居中，确保同一行的标签和备案号对齐 */
+            align-items: center;
+          }
+
+          /* 备案标签列（左列）- 统一样式+对齐 */
+          .record-label {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.925);
+            line-height: 1.4;
+            white-space: nowrap; /* 不换行 */
+            text-align: left; /* 标签左对齐，列边缘统一 */
+          }
+
+          /* 备案号列（右列）- 统一样式+对齐 */
+          .record-number {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.868);
+            line-height: 1.4;
+            white-space: nowrap; /* 不换行 */
+            text-align: left; /* 备案号左对齐，列边缘统一 */
+          }
+        </style>
+      </footer>
+    </div>
+
+    <!-- JS INCLUDE -->
+    <script src="../../../defaults/plugin/jquery/jquery.min.js"></script>
+    <script src="../../../defaults/plugin/swiper/swiper.min.js"></script>
+    <script src="../../../defaults/css/common/mcustomscrollbar/jquery.mCustomScrollbar.concat.min.js"></script>
+  </body>
+</html>

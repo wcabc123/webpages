@@ -1,0 +1,2541 @@
+﻿<!DOCTYPE html>
+<html lang="zh-cn">
+  <head>
+    <!-- META SECTION -->
+    <title>全国统一战线教学基地库</title>
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta content="always" name="referrer" />
+    <meta name="theme-color" content="#c8102e" />
+    <link rel="icon" href="../../../../favicon.ico" type="image/x-icon" />
+    <!-- END META SECTION -->
+
+    <!-- CSS INCLUDE -->
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="../../../defaults/css/united-front/united-front-bases.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+    />
+    <style>
+      #chinaMapChart {
+        max-width: 100%;
+        height: 600px;
+        min-height: 600px !important;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        background: #f8f9fa !important;
+        display: block !important;
+        position: relative !important;
+        margin: 0 auto !important;
+        z-index: 1 !important;
+      }
+
+      .map-view {
+        width: 100%;
+      }
+      .stats-bar {
+        display: flex;
+        margin: 10px 0;
+      }
+      .stat-item {
+        display: flex;
+        align-items: left;
+        margin: 10px 0px;
+      }
+      .china-map {
+        display: block !important;
+      }
+
+      /* 全局面包屑样式 */
+      #globalBreadcrumb {
+        background: #fff;
+        padding: 15px 30px;
+        margin: 0 80px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      }
+
+      /* 页面容器 */
+      .view-container {
+        display: none;
+      }
+      .view-container.active {
+        display: block;
+      }
+
+      /* 二级页面 */
+      .province-layout {
+        display: flex;
+        /* height: 100%; */
+        gap: 5px;
+        /* padding: 20px; */
+      }
+      .left-content {
+        width: 280px;
+        min-width: 280px;
+        padding: 20px;
+        background-color: #fff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border-radius: 8px;
+        /* height: 100vh; */
+        /* overflow-y: auto; */
+      }
+      .right-content {
+        flex: 1;
+        padding: 20px;
+        background-color: #fff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border-radius: 8px;
+        /* height: 100vh; */
+      }
+    </style>
+    <style>
+      /* 防止 iframe 自动调整高度时的死循环 */
+      .uf-bases-page {
+        min-height: auto !important;
+      }
+    </style>
+    <!-- EOF CSS INCLUDE -->
+  </head>
+
+  <body>
+    <!-- ECharts库 -->
+    <script src="../../../resource/html/front/data_center/js/echarts.min.js"></script>
+    <script src="../../../resource/html/front/data_center/js/china.js"></script>
+    <div class="uf-bases-page">
+      <!-- 面包屑导航 (不显示) -->
+      <div class="breadcrumb-nav" id="globalBreadcrumb" style="display: none">
+        <div class="breadcrumb">
+          <span
+            class="breadcrumb-item active"
+            id="breadcrumb1"
+            onclick="backToNational()"
+            >全国统战教学基地</span
+          >
+          <span
+            class="breadcrumb-separator"
+            id="separator1"
+            style="display: none"
+            ><i class="fa fa-angle-right"></i
+          ></span>
+          <span
+            class="breadcrumb-item"
+            id="breadcrumb2"
+            style="display: none"
+            onclick="backToProvince()"
+          ></span>
+          <span
+            class="breadcrumb-separator"
+            id="separator2"
+            style="display: none"
+            ><i class="fa fa-angle-right"></i
+          ></span>
+          <span
+            class="breadcrumb-item"
+            id="breadcrumb3"
+            style="display: none"
+          ></span>
+        </div>
+      </div>
+
+      <!-- 主体内容 -->
+      <main class="uf-bases-main">
+        <!-- 一级页面：全国地图展示 -->
+        <div id="nationalView" class="view-container active">
+          <div class="map-view" style="position: relative">
+            <!-- 中国地图ECharts区域 -->
+            <div
+              class="china-map"
+              style="
+                width: 100%;
+                margin: 0 0 20px;
+                padding: 0;
+                text-align: center;
+              "
+            >
+              <div
+                id="chinaMapChart"
+                style="
+                  height: 600px;
+                  min-height: 600px;
+                  border: 1px solid #ddd;
+                  border-radius: 8px;
+                  background: #f8f9fa;
+                  display: block;
+                  position: relative;
+                  margin: 0 auto;
+                "
+              ></div>
+            </div>
+
+            <!-- 图例放置在地图左上角 -->
+            <div
+              class="map-legend"
+              style="
+                position: absolute;
+                top: 40px;
+                left: 80px;
+                z-index: 10;
+                background: white;
+                padding: 15px;
+                border-radius: 8px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+              "
+            >
+              <div>
+                <!-- <h3 style="font-size: 18px; margin-bottom: 12px; color: #333; font-weight: bold;">图例说明</h3> -->
+                <div class="legend-items">
+                  <div
+                    class="legend-item"
+                    style="
+                      display: flex;
+                      align-items: center;
+                      margin-bottom: 10px;
+                    "
+                  >
+                    <div
+                      style="
+                        width: 12px;
+                        height: 12px;
+                        border-radius: 50%;
+                        background-color: #c8102e;
+                        margin-right: 10px;
+                      "
+                    ></div>
+                    <span style="font-size: 15px; color: #333"
+                      >已建设教学基地</span
+                    >
+                  </div>
+                  <div
+                    class="legend-item"
+                    style="
+                      display: flex;
+                      align-items: center;
+                      margin-bottom: 10px;
+                    "
+                  >
+                    <div
+                      style="
+                        width: 12px;
+                        height: 12px;
+                        border-radius: 50%;
+                        background-color: #e0e0e0;
+                        margin-right: 10px;
+                      "
+                    ></div>
+                    <span style="font-size: 15px; color: #333"
+                      >暂无教学基地</span
+                    >
+                  </div>
+                  <div
+                    class="legend-item"
+                    style="display: flex; align-items: center"
+                  >
+                    <i
+                      class="fa fa-info-circle"
+                      style="
+                        margin-right: 10px;
+                        color: #0a4da2;
+                        font-size: 12px;
+                      "
+                    ></i>
+                    <span style="font-size: 15px; color: #333"
+                      >圆圈大小表示基地数量</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 二级页面：省级地图展示 -->
+        <div id="provinceView" class="view-container">
+          <div class="province-layout">
+            <!-- 左侧分类列表 -->
+            <div class="left-content">
+              <aside class="base-sidebar">
+                <!-- 省份标题（对应“学院新闻”主标题） -->
+                <div class="nav-item">
+                  <div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      gap: 8px;
+                      padding: 8px 12px;
+                      cursor: pointer;
+                      font-size: 20px;
+                      color: #333;
+                     
+                      width: fit-content;
+                      transition: background-color 0.2s ease;
+                    "
+                  >
+                    <div
+                      onclick="backToNational()"
+                      style="font-weight: 600; transition: color 0.2s ease;"
+                    >
+                      全国
+                    </div>
+                    <i
+                      class="fa fa-angle-right"
+                      style="color: #999; font-size: 25px"
+                    ></i>
+                    <div
+                      id="provinceTitle"
+                      onclick="filterMapMarkersByCategory('all')"
+                      style="
+                        font-weight: 600;
+                        transition: color 0.2s ease;
+                      "
+                    >
+                      北京
+                    </div>
+                  </div>
+
+                  <!-- 基地分类（对应“媒体社院”等子菜单） -->
+                  <div
+                    class="nav-item"
+                    style="
+                      position: relative;
+                      padding-left: 0px;
+                      margin-bottom: 20px;
+                    "
+                  >
+                    <ul
+                      class="sub-menu"
+                      style="list-style: none; margin-bottom: 15px"
+                    >
+                      <!-- 统一战线主题 -->
+                      <li
+                        class="category-item"
+                        data-category="revolutionary"
+                        onclick="filterByCategory('revolutionary')"
+                        style="
+                          font-size: 16px;
+                          color: #333;
+                          margin: 8px 0;
+                          cursor: pointer;
+                          position: relative;
+                        "
+                      >
+                        <div class="circle"></div>
+                        统一战线主题 <span style="color: #999">(5)</span>
+                        <ul
+                          style="
+                            list-style: none;
+                            margin-left: 10px;
+                            margin-top: 5px;
+                          "
+                        >
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '香山革命纪念馆', 'revolutionary')"
+                          >
+                            香山革命纪念馆
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '中国人民抗日战争纪念馆', 'revolutionary')"
+                          >
+                            中国人民抗日战争纪念馆
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '北大红楼', 'revolutionary')"
+                          >
+                            北大红楼
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '八宝山革命公墓', 'revolutionary')"
+                          >
+                            八宝山革命公墓
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '平西抗日战争纪念馆', 'revolutionary')"
+                          >
+                            平西抗日战争纪念馆
+                          </li>
+                        </ul>
+                      </li>
+
+                      <!-- 爱国主义教育主题 -->
+                      <li
+                        class="category-item"
+                        data-category="cultural"
+                        onclick="filterByCategory('cultural')"
+                        style="
+                          font-size: 16px;
+                          color: #333;
+                          margin: 8px 0;
+                          cursor: pointer;
+                          position: relative;
+                        "
+                      >
+                        <div class="circle"></div>
+                        爱国主义教育主题 <span style="color: #999">(4)</span>
+                        <ul
+                          style="
+                            list-style: none;
+                            margin-left: 20px;
+                            margin-top: 5px;
+                          "
+                        >
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '故宫博物院', 'cultural')"
+                          >
+                            故宫博物院
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '颐和园', 'revolutionary')"
+                          >
+                            颐和园
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '天坛公园', 'revolutionary')"
+                          >
+                            天坛公园
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '北京孔庙国子监', 'revolutionary')"
+                          >
+                            北京孔庙国子监
+                          </li>
+                        </ul>
+                      </li>
+
+                      <!-- 传统文化主题 -->
+                      <li
+                        class="category-item"
+                        data-category="ethnic"
+                        onclick="filterByCategory('ethnic')"
+                        style="
+                          font-size: 16px;
+                          color: #333;
+                          margin: 8px 0;
+                          cursor: pointer;
+                          position: relative;
+                        "
+                      >
+                        <div class="circle"></div>
+                        传统文化主题 <span style="color: #999">(3)</span>
+                        <ul
+                          style="
+                            list-style: none;
+                            margin-left: 20px;
+                            margin-top: 5px;
+                          "
+                        >
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '中央民族大学民族博物馆', 'ethnic')"
+                          >
+                            中央民族大学民族博物馆
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '北京中华民族博物院', 'revolutionary')"
+                          >
+                            北京中华民族博物院
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '牛街民族团结教育基地', 'revolutionary')"
+                          >
+                            牛街民族团结教育基地
+                          </li>
+                        </ul>
+                      </li>
+
+                      <!-- 高质量发展主题 -->
+                      <li
+                        class="category-item"
+                        data-category="religious"
+                        onclick="filterByCategory('religious')"
+                        style="
+                          font-size: 16px;
+                          color: #333;
+                          margin: 8px 0;
+                          cursor: pointer;
+                          position: relative;
+                        "
+                      >
+                        <div class="circle"></div>
+                        高质量发展主题 <span style="color: #999">(2)</span>
+                        <ul
+                          style="
+                            list-style: none;
+                            margin-left: 20px;
+                            margin-top: 5px;
+                          "
+                        >
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '雍和宫', 'religious')"
+                          >
+                            雍和宫
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '北京广济寺', 'revolutionary')"
+                          >
+                            北京广济寺
+                          </li>
+                        </ul>
+                      </li>
+
+                      <!-- 乡村振兴主题 -->
+                      <li
+                        class="category-item"
+                        data-category="overseas"
+                        onclick="filterByCategory('overseas')"
+                        style="
+                          font-size: 16px;
+                          color: #333;
+                          margin: 8px 0;
+                          cursor: pointer;
+                          position: relative;
+                        "
+                      >
+                        <div class="circle"></div>
+                        乡村振兴主题 <span style="color: #999">(1)</span>
+                        <ul
+                          style="
+                            list-style: none;
+                            margin-left: 20px;
+                            margin-top: 5px;
+                          "
+                        >
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '北京海外交流协会联谊中心', 'overseas')"
+                          >
+                            北京海外交流协会联谊中心
+                          </li>
+                        </ul>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </aside>
+              <!-- 全局样式补充 -->
+              <style>
+                /* 激活状态样式 */
+                .category-item.active {
+                  color: #c00 !important;
+                }
+                /* 父级圆点在激活时变色（填充） */
+                .category-item .circle {
+                  transition: background-color 0.25s, border-color 0.25s;
+                }
+                .category-item.active .circle {
+                  background-color: #c00;
+                  border-color: #c00;
+                }
+                /* 子菜单左侧的红色虚线连接（贯穿圆点之间） */
+                .sub-menu {
+                  position: relative;
+                  padding-left: 25px;
+                }
+                .sub-menu::before {
+                  content: "";
+                  position: absolute;
+                  left: 10px;
+                  right: 10px;
+                  top: 10px;
+                  width: 1px;
+                  height: 100%;
+                  border-left: 2px dashed rgba(231, 79, 79, 0.7);
+                  z-index: 0;
+                }
+                /* 每个大类别左侧的圆点 */
+                .category-item {
+                  padding-left: 5px;
+                }
+                .category-item .circle {
+                  position: absolute;
+                  left: -20px;
+                  top: 4px;
+                  width: 12px;
+                  height: 12px;
+                  border-radius: 50%;
+                  border: 2px solid #c00;
+                  background-color: rgb(253, 252, 252);
+                  z-index: 2;
+                  box-sizing: border-box;
+                }
+
+                /* 未激活时显示红色空心圆（默认已设置），激活时填充 */
+                .category-item.active .circle {
+                  background-color: #c00;
+                  border-color: #c00;
+                }
+                /* 确保子项激活样式优先展示 */
+                .category-item .base-item-li.active {
+                  color: #c00;
+                  font-weight: 500;
+                }
+                /* 三级基地列表项样式 */
+                .base-item-li {
+                  font-size: 14px;
+                  color: #666;
+                  cursor: pointer;
+                }
+                .base-item-li:hover {
+                  background-color: #f0f0f0;
+                }
+                .base-item-li.active {
+                  color: #c00;
+                  font-weight: 500;
+                }
+              </style>
+            </div>
+            <!-- 右侧地图 -->
+            <div class="right-content">
+              <style>
+                * {
+                  margin: 0;
+                  padding: 0;
+                  box-sizing: border-box;
+                }
+                body {
+                  font-family: "微软雅黑", "Microsoft YaHei", sans-serif;
+                  /* background-color: #e6b888; */
+                  line-height: 1.6;
+                }
+                .map-container {
+                  width: 100%;
+                  height: calc(100% - 60px);
+                  position: relative;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  background-color: rgba(255, 255, 255, 0.1);
+                  border-radius: 8px;
+                  overflow: hidden;
+                }
+                .map-image {
+                  width: 90%;
+                  height: auto;
+                  max-height: 100%;
+                  object-fit: contain;
+                  position: relative;
+                  z-index: 5;
+                }
+
+                /* 点位核心样式（重点优化） */
+                .base-marker {
+                  position: absolute;
+                  z-index: 10;
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                  cursor: pointer;
+                }
+                /* 点位标记 */
+                .base-point {
+                  width: 16px;
+                  height: 16px;
+                  border-radius: 50%;
+                  background-color: #ff0000;
+                  box-shadow: 0 0 0 rgba(255, 0, 0, 0.4);
+                  animation: pulse 2s infinite;
+                }
+                @keyframes pulse {
+                  0% {
+                    box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.4);
+                  }
+                  70% {
+                    box-shadow: 0 0 0 10px rgba(255, 0, 0, 0);
+                  }
+                  100% {
+                    box-shadow: 0 0 0 0 rgba(255, 0, 0, 0);
+                  }
+                }
+                /* 点位说明标签（默认隐藏） */
+                .base-label {
+                  font-size: 14px;
+                  color: #333;
+                  font-weight: 500;
+                  margin-top: 8px;
+                  padding: 6px 12px;
+                  background-color: rgba(255, 255, 255, 0.95);
+                  border-radius: 4px;
+                  white-space: nowrap;
+                  transition: all 0.3s ease;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+                  border: 1px solid #c8102e;
+                  opacity: 0;
+                  visibility: hidden;
+                  transform: translateY(-5px);
+                }
+                /* 悬停时显示标签 */
+                .base-marker:hover .base-label {
+                  opacity: 1;
+                  visibility: visible;
+                  transform: translateY(0);
+                }
+
+                /* 信息弹窗（点击点位显示） */
+                .info-popup {
+                  position: absolute;
+                  background-color: white;
+                  border-radius: 8px;
+                  padding: 15px;
+                  width: 280px;
+                  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.2);
+                  z-index: 100;
+                  display: none;
+                  border: 1px solid #8b4513;
+                }
+                .info-popup h3 {
+                  color: #8b4513;
+                  margin-bottom: 10px;
+                  font-size: 16px;
+                }
+                .info-popup p {
+                  font-size: 16px;
+                  color: #333;
+                  line-height: 1.6;
+                }
+                .info-popup .close-btn {
+                  position: absolute;
+                  top: 8px;
+                  right: 10px;
+                  cursor: pointer;
+                  color: #8b4513;
+                }
+
+                /* 点位坐标（根据地图实际位置调整，避免重叠） */
+                .marker1 {
+                  top: 25%;
+                  left: 35%;
+                }
+                .marker2 {
+                  top: 40%;
+                  left: 55%;
+                }
+                .marker3 {
+                  top: 20%;
+                  left: 50%;
+                }
+                .marker4 {
+                  top: 35%;
+                  left: 40%;
+                }
+                .marker5 {
+                  top: 50%;
+                  left: 30%;
+                }
+                /* 爱国主义教育主题 */
+                .marker6 {
+                  top: 30%;
+                  left: 45%;
+                }
+                .marker7 {
+                  top: 22%;
+                  left: 32%;
+                }
+                .marker8 {
+                  top: 38%;
+                  left: 48%;
+                }
+                .marker9 {
+                  top: 28%;
+                  left: 52%;
+                }
+                /* 传统文化主题 */
+                .marker10 {
+                  top: 33%;
+                  left: 38%;
+                }
+                .marker11 {
+                  top: 45%;
+                  left: 35%;
+                }
+                .marker12 {
+                  top: 42%;
+                  left: 43%;
+                }
+                /* 高质量发展主题 */
+                .marker13 {
+                  top: 26%;
+                  left: 42%;
+                }
+                .marker14 {
+                  top: 32%;
+                  left: 47%;
+                }
+                /* 乡村振兴主题 */
+                .marker15 {
+                  top: 36%;
+                  left: 50%;
+                }
+              </style>
+              <div class="container">
+                <!-- 右侧地图区域 -->
+                <div>
+                  <h2 class="map-title">教学基地分布图</h2>
+                  <div class="map-container">
+                    <!-- 地图图片 -->
+                    <img
+                      src="../../../resource/image/show/R-C.png"
+                      alt="北京地图"
+                      class="map-image"
+                    />
+
+                    <!-- 统一战线主题点位 -->
+
+                    <!-- 点位1：香山革命纪念馆 -->
+                    <div
+                      class="base-marker marker1"
+                      data-id="0"
+                      data-category="revolutionary"
+                    >
+                      <div class="base-point"></div>
+                      <div class="base-label">香山革命纪念馆</div>
+                    </div>
+
+                    <!-- 点位2：中国人民抗日战争纪念馆 -->
+                    <div
+                      class="base-marker marker2"
+                      data-id="1"
+                      data-category="revolutionary"
+                    >
+                      <div class="base-point"></div>
+                      <div class="base-label">中国人民抗日战争纪念馆</div>
+                    </div>
+
+                    <!-- 点位3：北大红楼 -->
+                    <div
+                      class="base-marker marker3"
+                      data-id="2"
+                      data-category="revolutionary"
+                    >
+                      <div class="base-point"></div>
+                      <div class="base-label">北大红楼</div>
+                    </div>
+
+                    <!-- 点位4：八宝山革命公墓 -->
+                    <div
+                      class="base-marker marker4"
+                      data-id="3"
+                      data-category="revolutionary"
+                    >
+                      <div class="base-point"></div>
+                      <div class="base-label">八宝山革命公墓</div>
+                    </div>
+
+                    <!-- 点位5：平西抗日战争纪念馆 -->
+                    <div
+                      class="base-marker marker5"
+                      data-id="4"
+                      data-category="revolutionary"
+                    >
+                      <div class="base-point"></div>
+                      <div class="base-label">平西抗日战争纪念馆</div>
+                    </div>
+
+                    <!-- 爱国主义教育主题点位 -->
+                    <!-- 点位6：故宫博物院 -->
+                    <div
+                      class="base-marker marker6"
+                      data-id="5"
+                      data-category="cultural"
+                    >
+                      <div class="base-point"></div>
+                      <div class="base-label">故宫博物院</div>
+                    </div>
+
+                    <!-- 点位7：颐和园 -->
+                    <div
+                      class="base-marker marker7"
+                      data-id="6"
+                      data-category="cultural"
+                    >
+                      <div class="base-point"></div>
+                      <div class="base-label">颐和园</div>
+                    </div>
+
+                    <!-- 点位8：天坛公园 -->
+                    <div
+                      class="base-marker marker8"
+                      data-id="7"
+                      data-category="cultural"
+                    >
+                      <div class="base-point"></div>
+                      <div class="base-label">天坛公园</div>
+                    </div>
+
+                    <!-- 点位9：北京孔庙国子监 -->
+                    <div
+                      class="base-marker marker9"
+                      data-id="8"
+                      data-category="cultural"
+                    >
+                      <div class="base-point"></div>
+                      <div class="base-label">北京孔庙国子监</div>
+                    </div>
+
+                    <!-- 传统文化主题点位 -->
+                    <!-- 点位10：中央民族大学民族博物馆 -->
+                    <div
+                      class="base-marker marker10"
+                      data-id="9"
+                      data-category="ethnic"
+                    >
+                      <div class="base-point"></div>
+                      <div class="base-label">中央民族大学民族博物馆</div>
+                    </div>
+
+                    <!-- 点位11：北京中华民族博物院 -->
+                    <div
+                      class="base-marker marker11"
+                      data-id="10"
+                      data-category="ethnic"
+                    >
+                      <div class="base-point"></div>
+                      <div class="base-label">北京中华民族博物院</div>
+                    </div>
+
+                    <!-- 点位12：牛街民族团结教育基地 -->
+                    <div
+                      class="base-marker marker12"
+                      data-id="11"
+                      data-category="ethnic"
+                    >
+                      <div class="base-point"></div>
+                      <div class="base-label">牛街民族团结教育基地</div>
+                    </div>
+
+                    <!-- 高质量发展主题点位 -->
+                    <!-- 点位13：雍和宫 -->
+                    <div
+                      class="base-marker marker13"
+                      data-id="12"
+                      data-category="religious"
+                    >
+                      <div class="base-point"></div>
+                      <div class="base-label">雍和宫</div>
+                    </div>
+
+                    <!-- 点位14：北京广济寺 -->
+                    <div
+                      class="base-marker marker14"
+                      data-id="13"
+                      data-category="religious"
+                    >
+                      <div class="base-point"></div>
+                      <div class="base-label">北京广济寺</div>
+                    </div>
+
+                    <!-- 乡村振兴主题点位 -->
+                    <!-- 点位15：北京海外交流协会联谊中心 -->
+                    <div
+                      class="base-marker marker15"
+                      data-id="14"
+                      data-category="overseas"
+                    >
+                      <div class="base-point"></div>
+                      <div class="base-label">北京海外交流协会联谊中心</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <script>
+                // 统一战线主题点位数据
+                const baseData = [
+                  {
+                    id: 0,
+                    name: "香山革命纪念馆",
+                    category: "revolutionary",
+                    description:
+                      "香山革命纪念馆位于北京市海淀区香山公园东门外，是为纪念中共中央在香山时期的革命历史而建立的专题纪念馆。1949年3月25日，中共中央和毛泽东同志从西柏坡迁至香山。",
+                    image:
+                      "https://ts1.tc.mm.bing.net/th/id/R-C.4bab4e0b1b065e807a397e1e0ae22765?rik=dLCNlPffivjmtA&riu=http%3a%2f%2fvip-public.people.com.cn%2fphoto%2f2019%2f9%2f20%2f7c8051a8b2e448f88779af970b89edf3wefy_m.jpg&ehk=6QAvx5gCuiBHcXMkFV2OqJRC%2fCtaB3BxDBuNBZTXej0%3d&risl=&pid=ImgRaw&r=0",
+                  },
+                  {
+                    id: 1,
+                    name: "中国人民抗日战争纪念馆",
+                    category: "revolutionary",
+                    description:
+                      "中国人民抗日战争纪念馆坐落于北京市丰台区宛平城内，是全国唯一一座全面反映中国人民抗日战争历史的大型综合性专题纪念馆。",
+                    image:
+                      "https://imgs.qunarzz.com/vs_ceph_vc_ddr_merchant_service/484c1817-e822-4b0b-acc3-1046f70a5a3a.jpg_450x300_330dc19e.jpg",
+                  },
+                  {
+                    id: 2,
+                    name: "北大红楼",
+                    category: "revolutionary",
+                    description:
+                      "北大红楼是新文化运动的重要营垒、五四运动的策源地和中国共产党的重要发祥地，见证了中国近现代史上的重大历史时刻。",
+                    image:
+                      "https://www.chinaflagnet.com/pics/64ae5d47b10155db05e5af31",
+                  },
+                  {
+                    id: 3,
+                    name: "八宝山革命公墓",
+                    category: "revolutionary",
+                    description:
+                      "八宝山革命公墓是全国规格建制最高、声名最著、红色教育资源最为丰富的园林式公墓，安葬着党和国家领导人、革命先烈等。",
+                    image:
+                      "https://csci.ncut.edu.cn/__local/8/80/8B/29AE8DECC574B5B491A2EEAAB69_385BE526_14A295.png",
+                  },
+                  {
+                    id: 4,
+                    name: "平西抗日战争纪念馆",
+                    category: "revolutionary",
+                    description:
+                      "平西抗日战争纪念馆位于北京市房山区十渡镇，是为纪念平西抗日根据地的革命斗争历史而建立的专题纪念馆。",
+                    image:
+                      "https://ts1.tc.mm.bing.net/th/id/R-C.e5c79eaeac74cec8de8431fb29ffccb7?rik=SrCH2%2bvtqgRyzA&riu=http%3a%2f%2fvip-public.people.com.cn%2fphoto%2f2019%2f9%2f20%2fa746963e05154cf6a8bc956f6f1ebdadVQvL_m.jpg&ehk=%2b20plKoIfWhbaqnIFtmKuFjAktZZvD9F082Nbiw4t1c%3d&risl=&pid=ImgRaw&r=0",
+                  },
+                  // 爱国主义教育主题
+                  {
+                    id: 5,
+                    name: "故宫博物院",
+                    category: "cultural",
+                    description:
+                      "故宫博物院建立于1925年，是在明清两代皇宫及其收藏的基础上建立起来的中国综合性博物馆，也是中国最大的古代文化艺术博物馆。",
+                    image:
+                      "https://ts1.tc.mm.bing.net/th/id/R-C.4bab4e0b1b065e807a397e1e0ae22765?rik=dLCNlPffivjmtA&riu=http%3a%2f%2fvip-public.people.com.cn%2fphoto%2f2019%2f9%2f20%2f7c8051a8b2e448f88779af970b89edf3wefy_m.jpg&ehk=6QAvx5gCuiBHcXMkFV2OqJRC%2fCtaB3BxDBuNBZTXej0%3d&risl=&pid=ImgRaw&r=0",
+                  },
+                  {
+                    id: 6,
+                    name: "颐和园",
+                    category: "cultural",
+                    description:
+                      "颐和园是清代皇家园林，前身为清漪园，是保存最完整的一座皇家行宫御苑，被誉为'皇家园林博物馆'。",
+                    image:
+                      "https://imgs.qunarzz.com/vs_ceph_vc_ddr_merchant_service/484c1817-e822-4b0b-acc3-1046f70a5a3a.jpg_450x300_330dc19e.jpg",
+                  },
+                  {
+                    id: 7,
+                    name: "天坛公园",
+                    category: "cultural",
+                    description:
+                      "天坛是明清两代皇帝祭天、祈谷和祈雨的场所，是中国古代祭祀建筑的杰出代表，体现了中国古代天人合一的宇宙观。",
+                    image:
+                      "https://www.chinaflagnet.com/pics/64ae5d47b10155db05e5af31",
+                  },
+                  {
+                    id: 8,
+                    name: "北京孔庙国子监",
+                    category: "cultural",
+                    description:
+                      "孔庙和国子监是元、明、清三代国家管理教育的最高行政机关和国家设立的最高学府，是中国传统文化教育的象征。",
+                    image:
+                      "https://csci.ncut.edu.cn/__local/8/80/8B/29AE8DECC574B5B491A2EEAAB69_385BE526_14A295.png",
+                  },
+                  // 传统文化主题
+                  {
+                    id: 9,
+                    name: "中央民族大学民族博物馆",
+                    category: "ethnic",
+                    description:
+                      "中央民族大学民族博物馆是国内高校中规模最大、藏品最丰富的民族学专题博物馆，展示了中国56个民族的历史文化和民俗风情。",
+                    image:
+                      "https://ts1.tc.mm.bing.net/th/id/R-C.4bab4e0b1b065e807a397e1e0ae22765?rik=dLCNlPffivjmtA&riu=http%3a%2f%2fvip-public.people.com.cn%2fphoto%2f2019%2f9%2f20%2f7c8051a8b2e448f88779af970b89edf3wefy_m.jpg&ehk=6QAvx5gCuiBHcXMkFV2OqJRC%2fCtaB3BxDBuNBZTXej0%3d&risl=&pid=ImgRaw&r=0",
+                  },
+                  {
+                    id: 10,
+                    name: "北京中华民族博物院",
+                    category: "ethnic",
+                    description:
+                      "北京中华民族博物院是展示中华民族优秀传统文化的大型人类学博物馆，集民族建筑、文物、歌舞于一体。",
+                    image:
+                      "https://imgs.qunarzz.com/vs_ceph_vc_ddr_merchant_service/484c1817-e822-4b0b-acc3-1046f70a5a3a.jpg_450x300_330dc19e.jpg",
+                  },
+                  {
+                    id: 11,
+                    name: "牛街民族团结教育基地",
+                    category: "ethnic",
+                    description:
+                      "牛街地区是北京市回族等少数民族聚居区，牛街礼拜寺是北京规模最大、历史最悠久的清真寺，是民族团结进步的生动见证。",
+                    image:
+                      "https://www.chinaflagnet.com/pics/64ae5d47b10155db05e5af31",
+                  },
+                  // 高质量发展主题
+                  {
+                    id: 12,
+                    name: "雍和宫",
+                    category: "religious",
+                    description:
+                      "雍和宫是北京市内最大的藏传佛教寺院，清朝雍正帝的潜邸，是汉藏文化交流的重要场所，体现了民族团结和宗教和谐。",
+                    image:
+                      "https://csci.ncut.edu.cn/__local/8/80/8B/29AE8DECC574B5B491A2EEAAB69_385BE526_14A295.png",
+                  },
+                  {
+                    id: 13,
+                    name: "北京广济寺",
+                    category: "religious",
+                    description:
+                      "广济寺始建于金代，是中国佛教协会所在地，在佛教文化交流和宗教和谐方面发挥着重要作用。",
+                    image:
+                      "https://ts1.tc.mm.bing.net/th/id/R-C.e5c79eaeac74cec8de8431fb29ffccb7?rik=SrCH2%2bvtqgRyzA&riu=http%3a%2f%2fvip-public.people.com.cn%2fphoto%2f2019%2f9%2f20%2fa746963e05154cf6a8bc956f6f1ebdadVQvL_m.jpg&ehk=%2b20plKoIfWhbaqnIFtmKuFjAktZZvD9F082Nbiw4t1c%3d&risl=&pid=ImgRaw&r=0",
+                  },
+                  // 乡村振兴主题
+                  {
+                    id: 14,
+                    name: "北京海外交流协会联谊中心",
+                    category: "overseas",
+                    description:
+                      "北京海外交流协会联谊中心致力于海外统战工作，加强与海外华侨华人的联系，促进中外文化交流与合作。",
+                    image:
+                      "https://imgs.qunarzz.com/vs_ceph_vc_ddr_merchant_service/484c1817-e822-4b0b-acc3-1046f70a5a3a.jpg_450x300_330dc19e.jpg",
+                  },
+                ];
+
+                // 元素获取
+                const markers = document.querySelectorAll(".base-marker");
+
+                // 点位点击事件 - 跳转到基地详情页
+                markers.forEach((marker) => {
+                  marker.addEventListener("click", function () {
+                    const id = parseInt(this.getAttribute("data-id"));
+                    const data = baseData[id];
+                    const category = this.getAttribute("data-category");
+
+                    console.log("点击基地点位:", data.name);
+
+                    // 跳转到基地详情页
+                    showBaseDetailPage(data.name, category);
+                  });
+                });
+              </script>
+            </div>
+          </div>
+        </div>
+
+        <!-- 全局样式补充 -->
+        <style>
+          /* 激活状态样式 */
+          .category-item.active {
+            color: #c00 !important;
+          }
+          /* 父级圆点在激活时变色（填充） */
+          .category-item .circle {
+            transition: background-color 0.25s, border-color 0.25s;
+          }
+          .category-item.active .circle {
+            background-color: #c00;
+            border-color: #c00;
+          }
+          /* 子菜单左侧的红色虚线连接（贯穿圆点之间） */
+          .sub-menu {
+            position: relative;
+            padding-left: 25px;
+          }
+          .sub-menu::before {
+            content: "";
+            position: absolute;
+            left: 10px;
+            right: 10px;
+            top: 10px;
+            width: 1px;
+            height: calc(100% - 45px);
+            border-left: 2px dashed rgba(231, 79, 79, 0.7);
+            z-index: 0;
+          }
+          /* 每个大类别左侧的圆点 */
+          .category-item {
+            padding-left: 5px;
+          }
+          .category-item .circle {
+            position: absolute;
+            left: -20px;
+            top: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid #c00;
+            background-color: rgb(253, 252, 252);
+            z-index: 2;
+            box-sizing: border-box;
+          }
+
+          /* 未激活时显示红色空心圆（默认已设置），激活时填充 */
+          .category-item.active .circle {
+            background-color: #c00;
+            border-color: #c00;
+          }
+          /* 确保子项激活样式优先展示 */
+          .category-item .base-item-li.active {
+            color: #c00;
+            font-weight: 500;
+          }
+          /* 三级基地列表项样式 */
+          .base-item-li {
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+          }
+          .base-item-li:hover {
+            background-color: #f0f0f0;
+          }
+          .base-item-li.active {
+            color: #c00;
+            font-weight: 500;
+          }
+        </style>
+
+        <!-- 三级页面：基地详情 -->
+        <div id="baseDetail" class="view-container">
+          <div class="province-layout">
+            <!-- 左侧分类列表 -->
+            <div class="left-content">
+              <aside class="base-sidebar">
+                <!-- 省份标题（对应“学院新闻”主标题） -->
+                <div class="nav-item">
+                  <div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      gap: 8px;
+                      padding: 8px 12px;
+                      cursor: pointer;
+                      font-size: 20px;
+                      color: #333;
+                     
+                      width: fit-content;
+                      transition: background-color 0.2s ease;
+                    "
+                  >
+                    <div
+                      onclick="backToNational()"
+                      style="font-weight: 600; transition: color 0.2s ease;"
+                    >
+                      全国
+                    </div>
+                    <i
+                      class="fa fa-angle-right"
+                      style="color: #999; font-size: 25px"
+                    ></i>
+                    <div
+                      id="provinceTitle1"
+                      onclick="filterMapMarkersByCategory('all')"
+                      style="
+                        font-weight: 600;
+                        transition: color 0.2s ease;
+                      "
+                    >
+                      北京
+                    </div>
+                  </div>
+
+                  <!-- 基地分类（对应“媒体社院”等子菜单） -->
+                  <div
+                    class="nav-item"
+                    style="
+                      position: relative;
+                      padding-left: 0px;
+                      margin-bottom: 20px;
+                    "
+                  >
+                    <ul
+                      class="sub-menu"
+                      style="list-style: none; margin-bottom: 15px"
+                    >
+                      <!-- 统一战线主题 -->
+                      <li
+                        class="category-item"
+                        data-category="revolutionary"
+                        onclick="filterByCategory('revolutionary')"
+                        style="
+                          font-size: 16px;
+                          color: #333;
+                          margin: 8px 0;
+                          cursor: pointer;
+                          position: relative;
+                        "
+                      >
+                        <div class="circle"></div>
+                        统一战线主题 <span style="color: #999">(5)</span>
+                        <ul
+                          style="
+                            list-style: none;
+                            margin-left: 10px;
+                            margin-top: 5px;
+                          "
+                        >
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '香山革命纪念馆', 'revolutionary')"
+                          >
+                            香山革命纪念馆
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '中国人民抗日战争纪念馆', 'revolutionary')"
+                          >
+                            中国人民抗日战争纪念馆
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '北大红楼', 'revolutionary')"
+                          >
+                            北大红楼
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '八宝山革命公墓', 'revolutionary')"
+                          >
+                            八宝山革命公墓
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '平西抗日战争纪念馆', 'revolutionary')"
+                          >
+                            平西抗日战争纪念馆
+                          </li>
+                        </ul>
+                      </li>
+
+                      <!-- 爱国主义教育主题 -->
+                      <li
+                        class="category-item"
+                        data-category="cultural"
+                        onclick="filterByCategory('cultural')"
+                        style="
+                          font-size: 16px;
+                          color: #333;
+                          margin: 8px 0;
+                          cursor: pointer;
+                          position: relative;
+                        "
+                      >
+                        <div class="circle"></div>
+                        爱国主义教育主题 <span style="color: #999">(4)</span>
+                        <ul
+                          style="
+                            list-style: none;
+                            margin-left: 20px;
+                            margin-top: 5px;
+                          "
+                        >
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '故宫博物院', 'cultural')"
+                          >
+                            故宫博物院
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '颐和园', 'revolutionary')"
+                          >
+                            颐和园
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '天坛公园', 'revolutionary')"
+                          >
+                            天坛公园
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '北京孔庙国子监', 'revolutionary')"
+                          >
+                            北京孔庙国子监
+                          </li>
+                        </ul>
+                      </li>
+
+                      <!-- 传统文化主题 -->
+                      <li
+                        class="category-item"
+                        data-category="ethnic"
+                        onclick="filterByCategory('ethnic')"
+                        style="
+                          font-size: 16px;
+                          color: #333;
+                          margin: 8px 0;
+                          cursor: pointer;
+                          position: relative;
+                        "
+                      >
+                        <div class="circle"></div>
+                        传统文化主题 <span style="color: #999">(3)</span>
+                        <ul
+                          style="
+                            list-style: none;
+                            margin-left: 20px;
+                            margin-top: 5px;
+                          "
+                        >
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '中央民族大学民族博物馆', 'ethnic')"
+                          >
+                            中央民族大学民族博物馆
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '北京中华民族博物院', 'revolutionary')"
+                          >
+                            北京中华民族博物院
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '牛街民族团结教育基地', 'revolutionary')"
+                          >
+                            牛街民族团结教育基地
+                          </li>
+                        </ul>
+                      </li>
+
+                      <!-- 高质量发展主题 -->
+                      <li
+                        class="category-item"
+                        data-category="religious"
+                        onclick="filterByCategory('religious')"
+                        style="
+                          font-size: 16px;
+                          color: #333;
+                          margin: 8px 0;
+                          cursor: pointer;
+                          position: relative;
+                        "
+                      >
+                        <div class="circle"></div>
+                        高质量发展主题 <span style="color: #999">(2)</span>
+                        <ul
+                          style="
+                            list-style: none;
+                            margin-left: 20px;
+                            margin-top: 5px;
+                          "
+                        >
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '雍和宫', 'religious')"
+                          >
+                            雍和宫
+                          </li>
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '北京广济寺', 'revolutionary')"
+                          >
+                            北京广济寺
+                          </li>
+                        </ul>
+                      </li>
+
+                      <!-- 乡村振兴主题 -->
+                      <li
+                        class="category-item"
+                        data-category="overseas"
+                        onclick="filterByCategory('overseas')"
+                        style="
+                          font-size: 16px;
+                          color: #333;
+                          margin: 8px 0;
+                          cursor: pointer;
+                          position: relative;
+                        "
+                      >
+                        <div class="circle"></div>
+                        乡村振兴主题 <span style="color: #999">(1)</span>
+                        <ul
+                          style="
+                            list-style: none;
+                            margin-left: 20px;
+                            margin-top: 5px;
+                          "
+                        >
+                          <li
+                            class="base-item-li"
+                            onclick="selectBaseItem(this, '北京海外交流协会联谊中心', 'overseas')"
+                          >
+                            北京海外交流协会联谊中心
+                          </li>
+                        </ul>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </aside>
+              <!-- 全局样式补充 -->
+              <style>
+                /* 激活状态样式 */
+                .category-item.active {
+                  color: #c00 !important;
+                }
+                /* 父级圆点在激活时变色（填充） */
+                .category-item .circle {
+                  transition: background-color 0.25s, border-color 0.25s;
+                }
+                .category-item.active .circle {
+                  background-color: #c00;
+                  border-color: #c00;
+                }
+                /* 子菜单左侧的红色虚线连接（贯穿圆点之间） */
+                .sub-menu {
+                  position: relative;
+                  padding-left: 25px;
+                }
+                .sub-menu::before {
+                  content: "";
+                  position: absolute;
+                  left: 10px;
+                  right: 10px;
+                  top: 10px;
+                  width: 1px;
+                  height: calc(100% - 45px);
+                  border-left: 2px dashed rgba(231, 79, 79, 0.7);
+                  z-index: 0;
+                }
+                /* 每个大类别左侧的圆点 */
+                .category-item {
+                  padding-left: 5px;
+                }
+                .category-item .circle {
+                  position: absolute;
+                  left: -20px;
+                  top: 4px;
+                  width: 12px;
+                  height: 12px;
+                  border-radius: 50%;
+                  border: 2px solid #c00;
+                  background-color: rgb(253, 252, 252);
+                  z-index: 2;
+                  box-sizing: border-box;
+                }
+
+                /* 未激活时显示红色空心圆（默认已设置），激活时填充 */
+                .category-item.active .circle {
+                  background-color: #c00;
+                  border-color: #c00;
+                }
+                /* 确保子项激活样式优先展示 */
+                .category-item .base-item-li.active {
+                  color: #c00;
+                  font-weight: 500;
+                }
+                /* 三级基地列表项样式 */
+                .base-item-li {
+                  font-size: 14px;
+                  color: #666;
+                  cursor: pointer;
+                }
+                .base-item-li:hover {
+                  background-color: #f0f0f0;
+                }
+                .base-item-li.active {
+                  color: #c00;
+                  font-weight: 500;
+                }
+              </style>
+            </div>
+
+            <!-- 右侧详情内容 -->
+            <div class="right-content">
+              <div class="detail-header">
+                <h2 class="detail-title" id="baseName">香山革命纪念馆</h2>
+                <div class="detail-tags">
+                  <span class="detail-tag">统一战线主题</span>
+                  <span class="detail-tag">国家级</span>
+                  <span class="detail-tag">免费开放</span>
+                </div>
+              </div>
+
+              <div class="detail-tabs">
+                <button class="tab-btn active" onclick="switchTab('intro')">
+                  简介
+                </button>
+                <button class="tab-btn" onclick="switchTab('images')">
+                  图片
+                </button>
+                <button class="tab-btn" onclick="switchTab('video')">
+                  视频
+                </button>
+                <button class="tab-btn" onclick="switchTab('vr')">
+                  VR展示
+                </button>
+              </div>
+
+              <div class="detail-body">
+                <!-- 简介 -->
+                <div id="introTab" class="tab-content active">
+                  <div class="intro-section">
+                    <h3>基地简介</h3>
+                    <div class="intro-text" id="baseIntro">
+                      <p>
+                        香山革命纪念馆位于北京市海淀区香山公园东门外，是为纪念中共中央在香山时期的革命历史而建立的专题纪念馆。1949年3月25日，中共中央和毛泽东同志从西柏坡迁至香山，在这里指挥了渡江战役，筹备了新政协，部署了经济建设，领导了全国解放战争走向最后胜利。
+                      </p>
+                      <p>
+                        纪念馆展览面积达1.5万平方米，展出文物800余件，图片1000余张，全景式再现了中共中央在香山期间的重大历史事件。馆内设有"进京赶考"、"继续指挥解放全中国"、"新中国筹建"、"不忘初心、牢记使命、永远奋斗"四个主题展区。
+                      </p>
+                      <p>
+                        作为全国统战教学基地,香山革命纪念馆充分发挥其独特的历史价值和教育功能，通过丰富的文物史料和现代化的展示手段，生动展现了中国共产党领导的多党合作和政治协商制度的形成过程，为统战干部和统战对象提供了重要的学习教育平台。
+                      </p>
+                    </div>
+
+                    <div class="base-info">
+                      <h3>基地信息</h3>
+                      <ul class="info-list">
+                        <li>
+                          <i class="fa fa-map-marker"></i>
+                          <span class="info-label">地址：</span>
+                          <span class="info-value">北京市海淀区香山路</span>
+                        </li>
+                        <li>
+                          <i class="fa fa-phone"></i>
+                          <span class="info-label">联系电话：</span>
+                          <span class="info-value">010-62599999</span>
+                        </li>
+                        <li>
+                          <i class="fa fa-clock-o"></i>
+                          <span class="info-label">开放时间：</span>
+                          <span class="info-value"
+                            >周二至周日 9:00-17:00（周一闭馆）</span
+                          >
+                        </li>
+                        <li>
+                          <i class="fa fa-ticket"></i>
+                          <span class="info-label">门票：</span>
+                          <span class="info-value">免费（需预约）</span>
+                        </li>
+                        <li>
+                          <i class="fa fa-users"></i>
+                          <span class="info-label">接待能力：</span>
+                          <span class="info-value">每日最多3000人次</span>
+                        </li>
+                        <li>
+                          <i class="fa fa-calendar"></i>
+                          <span class="info-label">认定时间：</span>
+                          <span class="info-value">2019年11月</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 图片 -->
+                <div id="imagesTab" class="tab-content">
+                  <div class="image-gallery">
+                    <div class="gallery-grid">
+                      <div class="gallery-item">
+                        <img
+                          src="https://ts1.tc.mm.bing.net/th/id/R-C.4bab4e0b1b065e807a397e1e0ae22765?rik=dLCNlPffivjmtA&riu=http%3a%2f%2fvip-public.people.com.cn%2fphoto%2f2019%2f9%2f20%2f7c8051a8b2e448f88779af970b89edf3wefy_m.jpg&ehk=6QAvx5gCuiBHcXMkFV2OqJRC%2fCtaB3BxDBuNBZTXej0%3d&risl=&pid=ImgRaw&r=0"
+                          alt="香山革命纪念馆外景"
+                        />
+                        <p>纪念馆外景</p>
+                      </div>
+                      <div class="gallery-item">
+                        <img
+                          src="https://csci.ncut.edu.cn/__local/8/80/8B/29AE8DECC574B5B491A2EEAAB69_385BE526_14A295.png"
+                          alt="香山革命纪念馆主展厅"
+                        />
+                        <p>主展厅</p>
+                      </div>
+                      <div class="gallery-item">
+                        <img
+                          src="https://www.chinaflagnet.com/pics/64ae5d47b10155db05e5af31"
+                          alt="香山革命纪念馆珍贵文物"
+                        />
+                        <p>珍贵文物展示</p>
+                      </div>
+                      <div class="gallery-item">
+                        <img
+                          src="https://ts1.tc.mm.bing.net/th/id/R-C.e5c79eaeac74cec8de8431fb29ffccb7?rik=SrCH2%2bvtqgRyzA&riu=http%3a%2f%2fvip-public.people.com.cn%2fphoto%2f2019%2f9%2f20%2fa746963e05154cf6a8bc956f6f1ebdadVQvL_m.jpg&ehk=%2b20plKoIfWhbaqnIFtmKuFjAktZZvD9F082Nbiw4t1c%3d&risl=&pid=ImgRaw&r=0"
+                          alt="香山革命历史场景复原"
+                        />
+                        <p>历史场景复原</p>
+                      </div>
+                      <div class="gallery-item">
+                        <img
+                          src="https://ts1.tc.mm.bing.net/th/id/R-C.20f5852642dd61bc9084d88678828202?rik=nh6J9uA4InPIjA&riu=http%3a%2f%2fvip-public.people.com.cn%2fphoto%2f2021%2f2%2f27%2fed3cc9928b3540d99ae6fec21c1f6306f45S_m.jpg&ehk=W%2b%2bWofFVLm78zMOjU2Wq9Kru0HLXAY0oc2TZ7gOe1uk%3d&risl=&pid=ImgRaw&r=0"
+                          alt="香山革命纪念馆现场教学活动"
+                        />
+                        <p>现场教学活动</p>
+                      </div>
+                      <div class="gallery-item">
+                        <img
+                          src="https://imgs.qunarzz.com/vs_ceph_vc_ddr_merchant_service/484c1817-e822-4b0b-acc3-1046f70a5a3a.jpg_450x300_330dc19e.jpg"
+                          alt="香山革命纪念馆园区景观"
+                        />
+                        <p>园区景观</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 视频 -->
+                <div id="videoTab" class="tab-content">
+                  <div class="video-section">
+                    <div class="video-player">
+                      <video
+                        controls
+                        poster="https://imgs.qunarzz.com/vs_ceph_vc_ddr_merchant_service/484c1817-e822-4b0b-acc3-1046f70a5a3a.jpg_450x300_330dc19e.jpg"
+                      >
+                        <source
+                          src="https://v.qq.com/x/page/i31483f2exk.html?ptag=bing.com"
+                          type="video/mp4"
+                        />
+                        您的浏览器不支持视频播放
+                      </video>
+                    </div>
+                    <div class="video-info">
+                      <h3>基地宣传片</h3>
+                      <p>时长：15分钟 | 发布时间：2024-01-15</p>
+                      <p class="video-desc">
+                        全方位展示香山革命纪念馆的历史意义、展陈内容和教育功能
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- VR -->
+                <div id="vrTab" class="tab-content">
+                  <div class="vr-section">
+                    <div>
+                      <div
+                        class="vr-container"
+                        style="position: relative; overflow: hidden"
+                      >
+                        <!-- 背景图片 -->
+                        <div
+                          style="
+                            position: absolute;
+                            top: 0;
+                            left: 0;
+                            width: 100%;
+                            height: 100%;
+                            z-index: 0;
+                          "
+                        >
+                          <img
+                            src="https://ts1.tc.mm.bing.net/th/id/R-C.804403753115ce810c3f98347f7d1ff7?rik=FVcYqbdPlqzqLQ&riu=http%3a%2f%2fstatic.web3di.com%2fdefault%2f20240813%2f4e850b73ee1671c95c2df03aa27db2e6.png!watermark&ehk=XN0TvaXdXn0LkVtZC5HzaJisV6xmcpL%2b1bgsvuIQSZo%3d&risl=&pid=ImgRaw&r=0"
+                            alt="香山革命纪念馆VR背景"
+                            style="
+                              width: 100%;
+                              height: 100%;
+                              object-fit: cover;
+                              opacity: 0.3;
+                            "
+                          />
+                        </div>
+
+                        <!-- 原有内容 -->
+                        <iframe
+                          src="about:blank"
+                          frameborder="0"
+                          class="vr-iframe"
+                          style="position: relative; z-index: 1"
+                        ></iframe>
+                        <div
+                          class="vr-placeholder"
+                          style="position: relative; z-index: 2"
+                        >
+                          <i class="fa fa-street-view"></i>
+                          <p>VR全景展示</p>
+                          <p class="vr-tip">360°沉浸式体验教学基地</p>
+                          <button class="vr-start-btn">
+                            <i class="fa fa-play-circle"></i>
+                            开始体验
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- 可选：补充样式优化（若原有CSS未定义） -->
+                      <style>
+                        .vr-container {
+                          width: 100%;
+                          height: 400px;
+                          /* 可根据需求调整高度 */
+                          border: 1px solid #ddd;
+                          border-radius: 8px;
+                          background: #f8f9fa;
+                        }
+
+                        .vr-iframe {
+                          width: 100%;
+                          height: 100%;
+                        }
+
+                        .vr-placeholder {
+                          position: absolute;
+                          top: 50%;
+                          left: 50%;
+                          transform: translate(-50%, -50%);
+                          text-align: center;
+                          color: #333;
+                        }
+
+                        .vr-placeholder i.fa-street-view {
+                          font-size: 48px;
+                          color: #c8102e;
+                          margin-bottom: 15px;
+                        }
+
+                        .vr-placeholder p {
+                          font-size: 20px;
+                          font-weight: 500;
+                          margin: 0 0 10px;
+                        }
+
+                        .vr-tip {
+                          font-size: 16px;
+                          color: #666;
+                          margin-bottom: 20px !important;
+                        }
+
+                        .vr-start-btn {
+                          padding: 10px 30px;
+                          background: #c8102e;
+                          color: white;
+                          border: none;
+                          border-radius: 4px;
+                          font-size: 16px;
+                          cursor: pointer;
+                          display: flex;
+                          align-items: center;
+                          gap: 8px;
+                          margin: 0 auto;
+                        }
+
+                        .vr-start-btn:hover {
+                          background: #a00a22;
+                        }
+                      </style>
+                    </div>
+
+                    <div class="vr-controls">
+                      <button class="vr-control-btn">
+                        <i class="fa fa-expand"></i>
+                        全屏
+                      </button>
+                      <button class="vr-control-btn">
+                        <i class="fa fa-arrows-alt"></i>
+                        陀螺仪
+                      </button>
+                      <button class="vr-control-btn">
+                        <i class="fa fa-volume-up"></i>
+                        音效
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="detail-actions">
+                <button class="action-btn primary">
+                  <i class="fa fa-calendar-check-o"></i>
+                  预约参观
+                </button>
+                <button class="action-btn">
+                  <i class="fa fa-share-alt"></i>
+                  分享
+                </button>
+                <button class="action-btn">
+                  <i class="fa fa-star-o"></i>
+                  收藏
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- JS INCLUDE -->
+    <script src="../../../resource/html/front/data_center/js/jquery.min.js"></script>
+    <script src="../../../defaults/js/united-front/united-front-bases.js"></script>
+    <script>
+      // 中国省份坐标和教学基地数量数据
+      var chinaProvinceData = [
+        { name: "北京", coord: [116.4074, 39.9042], value: 15 },
+        { name: "天津", coord: [117.2008, 39.0842], value: 8 },
+        { name: "河北", coord: [114.4995, 38.1006], value: 12 },
+        { name: "山西", coord: [112.5489, 37.8574], value: 7 },
+        { name: "内蒙古", coord: [111.8342, 40.8144], value: 5 },
+        { name: "辽宁", coord: [123.4315, 41.8057], value: 10 },
+        { name: "吉林", coord: [125.3245, 43.8868], value: 6 },
+        { name: "黑龙江", coord: [126.6618, 45.7423], value: 8 },
+        { name: "上海", coord: [121.4737, 31.2304], value: 18 },
+        { name: "江苏", coord: [118.7634, 32.0609], value: 22 },
+        { name: "浙江", coord: [120.1551, 30.2741], value: 16 },
+        { name: "安徽", coord: [117.3307, 31.7339], value: 9 },
+        { name: "福建", coord: [119.3063, 26.0745], value: 11 },
+        { name: "江西", coord: [115.8921, 28.6765], value: 7 },
+        { name: "山东", coord: [117.0009, 36.6758], value: 19 },
+        { name: "河南", coord: [113.6401, 34.7566], value: 13 },
+        { name: "湖北", coord: [114.3054, 30.5931], value: 14 },
+        { name: "湖南", coord: [112.9823, 28.1949], value: 10 },
+        { name: "广东", coord: [113.2644, 23.1291], value: 25 },
+        { name: "广西", coord: [108.3669, 22.8176], value: 8 },
+        { name: "海南", coord: [110.3312, 20.0311], value: 4 },
+        { name: "重庆", coord: [106.9123, 29.4316], value: 12 },
+        { name: "四川", coord: [104.0665, 30.5722], value: 15 },
+        { name: "贵州", coord: [106.7348, 26.6299], value: 6 },
+        { name: "云南", coord: [102.7123, 25.0406], value: 9 },
+        { name: "西藏", coord: [91.1174, 29.6477], value: 3 },
+        { name: "陕西", coord: [108.9398, 34.3412], value: 11 },
+        { name: "甘肃", coord: [103.8236, 36.0581], value: 5 },
+        { name: "青海", coord: [101.7804, 36.6234], value: 2 },
+        { name: "宁夏", coord: [106.2581, 38.4681], value: 3 },
+        { name: "新疆", coord: [87.6177, 43.7928], value: 4 },
+      ];
+
+      // 初始化全国地图
+      function initChinaMap() {
+        resetHeight();
+        console.log("[Map] start initializing national view");
+        if (typeof echarts === "undefined") {
+          console.error("[Map] echarts library not loaded");
+          return false;
+        }
+
+        var chartDom = document.getElementById("chinaMapChart");
+        if (!chartDom) {
+          console.error("[Map] container #chinaMapChart not found");
+          return false;
+        }
+
+        console.log(
+          "[Map] container size before forcing:",
+          chartDom.offsetWidth + " x " + chartDom.offsetHeight
+        );
+        chartDom.style.width = "1200px";
+        chartDom.style.height = "600px";
+        chartDom.style.display = "block";
+        chartDom.style.backgroundColor = "#f8f9fa";
+        chartDom.style.border = "2px solid #ddd";
+        chartDom.style.position = "relative";
+        chartDom.style.margin = "0 auto";
+
+        try {
+          var existingInstance = echarts.getInstanceByDom(chartDom);
+          if (existingInstance) {
+            echarts.dispose(chartDom);
+            console.log("[Map] disposed previous chart instance");
+          }
+        } catch (disposeError) {
+          console.warn(
+            "[Map] failed to dispose previous instance:",
+            disposeError
+          );
+        }
+
+        var myChart;
+        try {
+          myChart = echarts.init(chartDom);
+          console.log("[Map] echarts instance created");
+        } catch (initError) {
+          console.error("[Map] failed to initialize echarts:", initError);
+          return false;
+        }
+
+        var option = {
+          backgroundColor: "#ffffff",
+          title: {
+            left: "center",
+            top: 20,
+            textStyle: {
+              color: "#333",
+              fontSize: 18,
+              fontWeight: "bold",
+            },
+          },
+
+          tooltip: {
+            trigger: "item",
+            formatter: function (params) {
+              return (
+                params.name + "<br/>教学基地数量：" + params.value[2] + "个"
+              );
+            },
+            backgroundColor: "rgba(255, 255, 255, 0.95)",
+            borderColor: "#c8102e",
+            borderWidth: 1,
+            textStyle: { color: "#333" },
+          },
+          geo: {
+            map: "china",
+            roam: true,
+            zoom: 1.8,
+            center: [105, 36],
+            label: {
+              normal: { show: true, color: "#666" },
+              emphasis: { show: true, color: "#333" },
+            },
+            itemStyle: {
+              normal: {
+                areaStyle: { color: "rgba(173, 216, 230, 1)" },
+                borderColor: "#ccc",
+                borderWidth: 1,
+              },
+              emphasis: {
+                areaStyle: { color: "rgba(173, 216, 230, 0.8)" },
+                borderColor: "#aaa",
+                borderWidth: 1,
+              },
+            },
+          },
+          series: [
+            {
+              name: "教学基地",
+              type: "scatter",
+              coordinateSystem: "geo",
+              data: chinaProvinceData.map(function (item) {
+                var size = Math.max(15, item.value * 2);
+                return {
+                  name: item.name,
+                  value: [item.coord[0], item.coord[1], item.value],
+                  symbolSize: size,
+                  itemStyle: {
+                    color:
+                      item.value > 15
+                        ? "#c8102e"
+                        : item.value > 10
+                        ? "#dc3545"
+                        : "#ffc107",
+                    borderColor: "#fff",
+                    borderWidth: 2,
+                    shadowBlur: 8,
+                    shadowColor: "rgba(200, 16, 46, 0.3)",
+                  },
+                };
+              }),
+              label: {
+                show: true,
+                formatter: function (params) {
+                  return params.name;
+                },
+                position: "bottom",
+                textStyle: {
+                  fontSize: 11,
+                  color: "#333",
+                  fontWeight: "bold",
+                },
+              },
+              itemStyle: {
+                normal: {
+                  areaStyle: { color: "rgba(173, 216, 230, 1+)" },
+                  borderColor: "#ccc",
+                  borderWidth: 1,
+                },
+                emphasis: {
+                  areaStyle: { color: "rgba(173, 216, 230, 0.8)" },
+                  borderColor: "#aaa",
+                  borderWidth: 1,
+                },
+              },
+              emphasis: {
+                itemStyle: {
+                  color: "#ffd700",
+                  borderWidth: 3,
+                  shadowBlur: 12,
+                },
+                label: {
+                  fontSize: 13,
+                  color: "#c8102e",
+                },
+              },
+            },
+          ],
+        };
+
+        try {
+          myChart.setOption(option);
+          console.log("[Map] option applied successfully");
+          setTimeout(function () {
+            try {
+              myChart.resize();
+              console.log("[Map] resize pass 1");
+            } catch (resizeError) {
+              console.warn("[Map] resize pass 1 failed:", resizeError);
+            }
+          }, 120);
+          setTimeout(function () {
+            try {
+              myChart.resize();
+              console.log("[Map] resize pass 2");
+            } catch (resizeError) {
+              console.warn("[Map] resize pass 2 failed:", resizeError);
+            }
+          }, 500);
+        } catch (optionError) {
+          console.error("[Map] failed to set option:", optionError);
+          return false;
+        }
+
+        myChart.on("click", function (params) {
+          if (
+            params.componentType === "series" &&
+            params.seriesType === "scatter"
+          ) {
+            var provinceName = params.name;
+            var provinceData = chinaProvinceData.find(function (item) {
+              return item.name === provinceName;
+            });
+            if (provinceData) {
+              console.log("[Map] switching to province view:", provinceName);
+              showProvinceView(provinceName, provinceData.value);
+            }
+          }
+        });
+
+        window.addEventListener("resize", function () {
+          try {
+            myChart.resize();
+          } catch (resizeError) {
+            console.warn("[Map] resize on window change failed:", resizeError);
+          }
+        });
+
+        console.log("[Map] national map initialized");
+        return true;
+      }
+
+      // 页面加载完成后初始化
+      $(document).ready(function () {
+        console.log("[Page] DOM ready, preparing to initialize map");
+        resetHeight();
+        var initAttempts = 0;
+        var maxAttempts = 10;
+        var initialized = false;
+
+        function tryInitMap() {
+          initAttempts += 1;
+          console.log("[Map] initialization attempt #" + initAttempts);
+
+          if (typeof echarts === "undefined") {
+            console.warn("[Map] echarts library not ready, retrying...");
+            if (initAttempts < maxAttempts) {
+              setTimeout(tryInitMap, 1000);
+            }
+            return;
+          }
+
+          var container = document.getElementById("chinaMapChart");
+          if (!container) {
+            console.warn("[Map] container missing, retrying...");
+            if (initAttempts < maxAttempts) {
+              setTimeout(tryInitMap, 500);
+            }
+            return;
+          }
+
+          if (container.offsetWidth === 0 || container.offsetHeight === 0) {
+            console.warn("[Map] container size is zero, forcing dimensions");
+            container.style.width = "1200px";
+            container.style.height = "600px";
+            container.style.display = "block";
+          }
+
+          var success = initChinaMap();
+          if (success) {
+            initialized = true;
+            console.log(
+              "[Map] initialized successfully on attempt #" + initAttempts
+            );
+          } else if (initAttempts < maxAttempts) {
+            console.warn("[Map] initialization failed, scheduling retry");
+            setTimeout(tryInitMap, 1000);
+          }
+        }
+
+        tryInitMap();
+
+        setTimeout(function () {
+          if (!initialized) {
+            console.log("[Map] fallback retry triggered");
+            tryInitMap();
+          }
+        }, 2500);
+      });
+
+      // 处理三级基地列表项点击（变红），并同步激活父级分类
+      function selectBaseItem(element, baseName, category) {
+        // 移除所有三级基地列表项的 active 类（全局清除）
+        var allBaseItems = document.querySelectorAll(".base-item-li");
+        allBaseItems.forEach(function (el) {
+          el.classList.remove("active");
+        });
+
+        // 给当前项添加 active 类（变红）
+        element.classList.add("active");
+
+        // 同步激活所属的父级分类（保证父分类为 active）
+        // 先清除所有父级分类的 active 状态，再激活当前所属的一个
+        var parentCategory = element.closest(".category-item");
+        if (parentCategory) {
+          document.querySelectorAll(".category-item").forEach(function (cat) {
+            cat.classList.remove("active");
+          });
+          parentCategory.classList.add("active");
+        }
+
+        console.log("选中基地:", baseName);
+        const parentBtn = window.parent.document.querySelector(
+          '[data-page="bases"]'
+        );
+        if (parentBtn) {
+          parentBtn.click();
+          console.log("已模拟点击主页面“教学基地”按钮");
+        }
+
+        // 跳转到详情页
+        showBaseDetailPage(baseName, category);
+      }
+
+      // 全局变量保存当前省份
+      var currentProvinceName = "";
+
+      // 显示省级视图
+      function showProvinceView(provinceName, count) {
+        console.log("🔄 开始切换到省级视图:", provinceName);
+        currentProvinceName = provinceName;
+
+        // 隐藏全国视图
+        var nationalView = document.getElementById("nationalView");
+        var provinceView = document.getElementById("provinceView");
+        resetHeight();
+        if (nationalView && provinceView) {
+          nationalView.classList.remove("active");
+          provinceView.classList.add("active");
+          console.log("✅ 页面视图已切换");
+        } else {
+          console.error("❌ 找不到视图容器");
+          return;
+        }
+
+        // 更新全局面包屑
+        updateBreadcrumb([
+          {
+            text: "全国统战教学基地",
+            active: false,
+            onclick: "backToNational()",
+          },
+          { text: provinceName, active: true, onclick: null },
+        ]);
+
+        // 更新标题
+        var provinceTitle = document.getElementById("provinceTitle");
+        var provinceTitle1 = document.getElementById("provinceTitle1");
+        if (provinceTitle) {
+          provinceTitle.textContent = provinceName+"教学基地";
+          provinceTitle1.textContent = provinceName+"教学基地";
+        }
+
+        console.log("📝 标题已更新");
+        resetHeight();
+        // 初始化省级地图
+        setTimeout(function () {
+          console.log("🗺️ 开始初始化省级地图");
+          initProvinceMap(provinceName);
+
+          // 生成基地列表
+          generateBaseList(provinceName);
+          resetHeight();
+        }, 200);
+      }
+
+      // 更新全局面包屑
+      function updateBreadcrumb(items) {
+        document.getElementById("breadcrumb1").textContent = items[0].text;
+        document.getElementById("breadcrumb1").className = items[0].active
+          ? "breadcrumb-item active"
+          : "breadcrumb-item";
+
+        if (items.length > 1) {
+          document.getElementById("separator1").style.display = "inline";
+          document.getElementById("breadcrumb2").style.display = "inline";
+          document.getElementById("breadcrumb2").textContent = items[1].text;
+          document.getElementById("breadcrumb2").className = items[1].active
+            ? "breadcrumb-item active"
+            : "breadcrumb-item";
+          if (items[1].onclick) {
+            document
+              .getElementById("breadcrumb2")
+              .setAttribute("onclick", items[1].onclick);
+          }
+        } else {
+          document.getElementById("separator1").style.display = "none";
+          document.getElementById("breadcrumb2").style.display = "none";
+        }
+
+        if (items.length > 2) {
+          document.getElementById("separator2").style.display = "inline";
+          document.getElementById("breadcrumb3").style.display = "inline";
+          document.getElementById("breadcrumb3").textContent = items[2].text;
+          document.getElementById("breadcrumb3").className = items[2].active
+            ? "breadcrumb-item active"
+            : "breadcrumb-item";
+        } else {
+          document.getElementById("separator2").style.display = "none";
+          document.getElementById("breadcrumb3").style.display = "none";
+        }
+        resetHeight();
+      }
+
+      // 返回全国地图
+      function backToNational() {
+        console.log("🔄 返回全国地图");
+
+        document.getElementById("provinceView").classList.remove("active");
+        document.getElementById("baseDetail").classList.remove("active");
+        document.getElementById("nationalView").classList.add("active");
+
+        // 更新面包屑
+        updateBreadcrumb([
+          { text: "全国统战教学基地", active: true, onclick: null },
+        ]);
+        resetHeight();
+
+        console.log("✅ 已返回全国地图视图");
+      }
+
+      // 返回省级地图
+      function backToProvince() {
+        document.getElementById("baseDetail").classList.remove("active");
+        document.getElementById("provinceView").classList.add("active");
+
+        // 更新面包屑
+        updateBreadcrumb([
+          {
+            text: "全国统战教学基地",
+            active: false,
+            onclick: "backToNational()",
+          },
+          { text: currentProvinceName, active: true, onclick: null },
+        ]);
+        resetHeight();
+      }
+
+      // 显示基地详情
+      function showBaseDetailPage(baseName, category) {
+        document.getElementById("provinceView").classList.remove("active");
+        document.getElementById("baseDetail").classList.add("active");
+
+        // 更新面包屑
+        updateBreadcrumb([
+          {
+            text: "全国统战教学基地",
+            active: false,
+            onclick: "backToNational()",
+          },
+          {
+            text: currentProvinceName,
+            active: false,
+            onclick: "backToProvince()",
+          },
+          { text: baseName, active: true, onclick: null },
+        ]);
+
+        // 更新详情页标题
+        var baseName_el = document.getElementById("baseName");
+        var detailProvinceTitle = document.getElementById(
+          "detailProvinceTitle"
+        );
+        if (baseName_el) baseName_el.textContent = baseName;
+        if (detailProvinceTitle)
+          detailProvinceTitle.textContent = currentProvinceName + "教学基地";
+        resetHeight();
+      }
+
+      // 切换详情标签
+      function switchTab(tabName) {
+        // 移除所有active类
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((btn) => btn.classList.remove("active"));
+        document
+          .querySelectorAll(".tab-content")
+          .forEach((content) => content.classList.remove("active"));
+
+        // 添加active类到当前标签
+        event.target.classList.add("active");
+        document.getElementById(tabName + "Tab").classList.add("active");
+        resetHeight();
+      }
+
+      // 分类筛选（点击父级分类时使用）
+      // 点击父级时清除其他父级与所有子项的 active 状态
+      function filterByCategory(category) {
+        // 如果此次事件来自于三级子项（点击发生在子项上并冒泡到父级），则忽略父级的处理
+        if (
+          typeof event !== "undefined" &&
+          event &&
+          event.target &&
+          event.target.closest(".base-item-li")
+        ) {
+          return;
+        }
+        // 移除所有父级的 active 类
+        document
+          .querySelectorAll(".category-item")
+          .forEach((item) => item.classList.remove("active"));
+
+        // 同时移除所有三级子项的 active 类
+        document
+          .querySelectorAll(".base-item-li")
+          .forEach((item) => item.classList.remove("active"));
+
+        // 尝试根据 category 数据属性定位对应的父级元素并激活
+        var selector = '.category-item[data-category="' + category + '"]';
+        var target = document.querySelector(selector);
+        // 如果找不到，通过 event.target 回退（若在内联 onclick 中使用全局 event）
+        if (!target && typeof event !== "undefined" && event && event.target) {
+          target = event.target.closest(".category-item") || event.target;
+        }
+
+        if (target) {
+          target.classList.add("active");
+        }
+
+        // 筛选地图上的红点 - 只显示该分类的基地
+        filterMapMarkersByCategory(category);
+      }
+
+      // 根据分类筛选地图上的标记点
+      function filterMapMarkersByCategory(category) {
+        backToProvince();
+        var allMarkers = document.querySelectorAll(".base-marker");
+
+        if (!category || category === "all") {
+          // 显示所有标记
+          allMarkers.forEach(function (marker) {
+            marker.style.display = "flex";
+          });
+          return;
+        }
+
+        // 根据标记的 data-category 属性筛选
+        allMarkers.forEach(function (marker) {
+          var markerCategory = marker.getAttribute("data-category");
+
+          if (markerCategory === category) {
+            marker.style.display = "flex";
+          } else {
+            marker.style.display = "none";
+          }
+        });
+        resetHeight();
+      }
+
+      // 生成基地列表
+      function generateBaseList(provinceName) {
+        console.log("📋 生成基地列表:", provinceName);
+
+        var baseList = document.getElementById("baseList");
+        if (!baseList) {
+          console.error("❌ 找不到基地列表容器");
+          return;
+        }
+
+        // 模拟基地数据（根据省份）
+        var mockBases = {
+          北京: [
+            { name: "香山革命纪念馆", category: "revolutionary" },
+            { name: "卢沟桥抗战纪念馆", category: "revolutionary" },
+            { name: "故宫博物院", category: "cultural" },
+            { name: "中国国家博物馆", category: "cultural" },
+            { name: "天坛公园", category: "cultural" },
+          ],
+          广东: [
+            { name: "孙中山故居纪念馆", category: "revolutionary" },
+            { name: "黄花岗七十二烈士陵园", category: "revolutionary" },
+            { name: "陈家祠", category: "cultural" },
+            { name: "广东省博物馆", category: "cultural" },
+          ],
+        };
+
+        var bases = mockBases[provinceName] || [
+          { name: provinceName + "革命纪念馆", category: "revolutionary" },
+          { name: provinceName + "博物馆", category: "cultural" },
+          { name: provinceName + "文化中心", category: "cultural" },
+        ];
+
+        var html = "";
+        bases.forEach(function (base, index) {
+          html +=
+            '<li class="base-item" onclick="showBaseDetail(' +
+            (index + 1) +
+            ')">';
+          html += '<div class="base-info">';
+          html += '<h4 class="base-name">' + base.name + "</h4>";
+          html +=
+            '<span class="base-category">' +
+            getCategoryName(base.category) +
+            "</span>";
+          html += "</div>";
+          html += '<i class="fa fa-angle-right"></i>';
+          html += "</li>";
+        });
+
+        baseList.innerHTML = html;
+        console.log("✅ 基地列表生成完成");
+        resetHeight();
+      }
+
+      // 获取分类名称
+      function getCategoryName(category) {
+        var names = {
+          revolutionary: "统一战线主题",
+          cultural: "爱国主义教育主题",
+          ethnic: "传统文化主题",
+          religious: "高质量发展主题",
+          overseas: "乡村振兴主题",
+        };
+        return names[category] || "教学基地";
+      }
+      function resetHeight() {
+        const parentBtn = window.parent.document.querySelector(
+          '[data-page="bases"]'
+        );
+        if (parentBtn) {
+          parentBtn.click();
+          console.log("已模拟点击主页面“教学基地”按钮");
+        }
+      }
+          // 自动调整高度逻辑
+      // 自动调整高度逻辑
+      function resetHeight() {
+        const container = document.querySelector('.uf-bases-page') || document.body;
+        const height = container.scrollHeight;
+        
+        if (window.parent) {
+            window.parent.postMessage({
+                type: 'resize',
+                height: height + 20
+            }, '*');
+        }
+      }
+
+      // 监听内容变化
+      const resizeObserver = new ResizeObserver(entries => {
+        window.requestAnimationFrame(() => {
+            resetHeight();
+        });
+      });
+      
+      const container = document.querySelector('.uf-bases-page') || document.body;
+      resizeObserver.observe(container);
+      
+      // 初始加载触发
+      window.addEventListener('load', resetHeight);
+
+      // 监听来自父页面的消息
+      window.addEventListener('message', function(event) {
+        if (event.data && event.data.type === 'requestHeight') {
+            resetHeight();
+        }
+      });
+    </script>
+  </body>
+</html>
+
+

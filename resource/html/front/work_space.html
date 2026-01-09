@@ -1,0 +1,2645 @@
+﻿<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作台</title>
+    <!-- 使用 CDN 引入 FontAwesome 图标库，确保图标能正常显示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        :root {
+            --primary-color: #c3181f; /* 红色主调(深15%) */
+            --menu-color: #22518d;    /* 菜单蓝色 */
+            --accent-color: #718096;  /* 浅灰强调 */
+            --text-color: #1f2937;
+            --bg-color: #f3f4f6;
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        /* 覆盖父级容器flex属性，防止内容较少时页脚被推到底部 */
+        #content-container {
+            flex: 0 0 auto !important;
+        }
+
+        body {
+            min-height: auto !important;
+            height: auto !important;
+            overflow: hidden; /* 防止双重滚动条 */
+        }
+
+        /* 主体布局 */
+        .main-container {
+            background: #f5f7fa;
+            border-radius: 16px;
+            padding: 0;
+            display: flex;
+            max-width: 1400px;
+            margin: 10px auto 0;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        /* 左侧菜单栏 */
+        .sidebar {
+            width: 280px;
+            background: #f5f7fa; /* 浅灰背景 */
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 16px rgba(0, 0, 0, 0.05);
+            z-index: 10;
+        }
+
+        /* 应用切换区域 - 调整为标题样式 */
+        .app-tabs {
+            display: flex;
+            justify-content: center;
+            padding: 24px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            background: transparent;
+        }
+
+        .app-tab {
+            padding: 8px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: #333333; /* 深色标题 */
+            background: transparent;
+            letter-spacing: 1.5px;
+            text-shadow: none;
+            transition: transform 0.2s ease;
+        }
+        
+        .app-tab:hover {
+            transform: scale(1.02);
+        }
+
+        .app-tab i {
+            margin-right: 14px;
+            font-size: 26px;
+            color: var(--menu-color); /* 图标使用主色调 */
+        }
+
+        /* 菜单容器 */
+        .menu-container {
+            flex: 1;
+            padding: 16px 0;
+            /* overflow-y: auto;  移除内部滚动 */
+        }
+
+        .menu-group-title {
+            padding: 15px 24px 8px;
+            font-size: 14px;
+            color: #999;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* 一级菜单项统一样式 */
+        .menu-item {
+            padding: 13px 20px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            font-size: 15px;
+            color: #2c3e50;
+            position: relative;
+            border-left: 3px solid transparent;
+            margin: 6px 12px;
+            border-radius: 8px;
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            font-weight: 600;
+        }
+
+        .menu-item i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 18px;
+            color: var(--menu-color);
+            transition: all 0.25s ease;
+        }
+
+        .menu-item:hover {
+            background: #ffffff;
+            color: var(--menu-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .menu-item:hover i {
+            color: var(--menu-color);
+        }
+
+        .menu-item.active {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            color: var(--menu-color);
+            border-left-color: var(--menu-color);
+            box-shadow: 0 2px 8px rgba(34, 81, 141, 0.15);
+        }
+
+        .menu-item.active i {
+            color: var(--menu-color);
+        }
+
+        /* 父级菜单项（有子菜单的一级菜单）- 继承一级菜单样式 */
+        .menu-item-parent {
+            /* 样式已在 .menu-item 中统一定义 */
+        }
+
+        /* 子菜单箭头 */
+        .submenu-arrow {
+            margin-left: auto;
+            transition: transform 0.3s ease;
+            font-size: 14px;
+            color: #999;
+        }
+
+        .menu-item-parent.active .submenu-arrow {
+            transform: rotate(180deg);
+            color: var(--menu-color);
+        }
+
+        /* 子菜单容器 */
+        .submenu-container {
+            background-color: transparent;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            margin: 0 12px 8px 12px;
+            border-radius: 8px;
+            padding: 4px 0;
+        }
+
+        /* 二级菜单项样式 */
+        .submenu-item {
+            padding: 10px 20px 10px 52px;
+            font-size: 14px;
+            color: #666;
+            font-weight: 400;
+            margin: 2px 0;
+            border-radius: 6px;
+            border-left: 3px solid transparent;
+            position: relative;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        /* 二级菜单前面的小圆点 */
+        .submenu-item::before {
+            content: "";
+            position: absolute;
+            left: 32px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #bbb;
+            transition: all 0.25s ease;
+        }
+
+        .submenu-item:hover::before {
+            background: var(--menu-color);
+            width: 6px;
+            height: 6px;
+        }
+
+        .submenu-item:hover {
+            background-color: rgba(34, 81, 141, 0.06);
+            color: var(--menu-color);
+            padding-left: 54px;
+            box-shadow: none;
+        }
+
+        .submenu-item.active {
+            background: linear-gradient(90deg, rgba(34, 81, 141, 0.1) 0%, transparent 100%);
+            color: var(--menu-color);
+            font-weight: 600;
+            border-left-color: var(--menu-color);
+            box-shadow: none;
+        }
+
+        .submenu-item.active::before {
+            background: var(--menu-color);
+            width: 6px;
+            height: 6px;
+        }
+
+        .menu-item i {
+            margin-right: 12px;
+            width: 18px;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        /* 右侧内容区 */
+        .content-area {
+            flex: 1;
+            background-color: #f5f7fa;
+            display: flex;
+            flex-direction: column;
+            /* overflow: hidden; 移除溢出隐藏，允许内容撑开 */
+            position: relative;
+        }
+
+        /* 页面头部 */
+        .page-header {
+            background-color: #ffffff;
+            padding: 24px 40px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            z-index: 5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .breadcrumb {
+            font-size: 15px;
+            color: #6b7280;
+        }
+
+        .breadcrumb i {
+            margin: 0 10px;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        /* 页面内容 */
+        .page-content {
+            flex: 1;
+            padding: 32px 40px;
+            /* overflow-y: auto; 移除内部滚动，允许内容撑开 */
+        }
+
+        .content-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(0,0,0,0.02);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .content-card:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        }
+
+        /* 基地申报管理样式 */
+        .search-bar {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 24px;
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 12px;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            border: 1px solid rgba(0,0,0,0.02);
+        }
+        .form-item {
+            display: flex;
+            align-items: center;
+        }
+        .form-label {
+            margin-right: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+            color: #4b5563;
+        }
+        .form-input, .form-select {
+            padding: 10px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            width: 220px;
+            font-size: 15px;
+            transition: all 0.2s;
+            background-color: #f9fafb;
+        }
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(74, 85, 104, 0.1);
+        }
+        .btn {
+            padding: 10px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            border: none;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 12px rgba(227, 91, 99, 0.3);
+        }
+        .btn-primary:hover {
+            background: #cc444c;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(227, 91, 99, 0.4);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        .btn-default {
+            background-color: #fff;
+            border: 1px solid #d1d5db;
+            color: #4b5563;
+        }
+        .btn-default:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background-color: #f3f4f6;
+        }
+        
+        /* 表格样式 */
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .data-table th, .data-table td {
+            padding: 18px 24px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .data-table th {
+            background-color: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+        .data-table tr:hover {
+            background-color: #f3f4f6;
+        }
+        .status-tag {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-block;
+        }
+        .status-success { background-color: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+        .status-pending { background-color: #f3f4f6; color: #4b5563; border: 1px solid #d1d5db; }
+        
+        .action-btn {
+            cursor: pointer;
+            color: #4a5568;
+            margin-right: 16px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .action-btn:hover {
+            color: #1a202c;
+            text-decoration: underline;
+        }
+        
+        /* 编辑页样式 */
+        .edit-form {
+            max-width: 800px;
+        }
+        .edit-header {
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .edit-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1f2937;
+            padding-left: 10px;
+            border-left: 5px solid var(--primary-color);
+        }
+        .edit-form-row {
+            margin-bottom: 24px;
+            display: flex;
+        }
+        .edit-label {
+            width: 120px;
+            text-align: right;
+            padding-right: 20px;
+            padding-top: 8px;
+            font-weight: 500;
+        }
+        .edit-input-wrapper {
+            flex: 1;
+        }
+        .edit-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .edit-textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 16px;
+            height: 120px;
+            resize: vertical;
+        }
+        .upload-box {
+            width: 120px;
+            height: 120px;
+            border: 1px dashed #d9d9d9;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background-color: #fafafa;
+            color: #999;
+        }
+        .upload-box:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        .form-actions {
+            margin-top: 40px;
+            padding-left: 120px;
+            display: flex;
+            gap: 20px;
+        }
+
+        /* 仪表盘样式 */
+        .dashboard-cards {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .card {
+            flex: 1;
+            background: #fff;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            border: 1px solid rgba(0,0,0,0.02);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+        }
+        .card-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin-right: 24px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        .card-info h3 {
+            font-size: 15px;
+            color: #6b7280;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .card-info .number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #111827;
+            letter-spacing: -0.5px;
+        }
+        .chart-section {
+            background: #fff;
+            padding: 32px;
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.02);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+            height: 420px;
+            display: flex;
+            flex-direction: column;
+        }
+        .chart-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            padding-left: 12px;
+            border-left: 4px solid var(--primary-color);
+            color: #1f2937;
+        }
+        .chart-placeholder {
+            flex: 1;
+            background: #f9fafb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9ca3af;
+            border-radius: 8px;
+            border: 1px dashed #e5e7eb;
+        }
+
+        /* 滚动条样式 */
+        .sidebar::-webkit-scrollbar,
+        .page-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 3px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .page-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .page-content::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 3px;
+        }
+
+        .page-content::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+
+        /* 弹窗样式 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal {
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            width: 500px;
+            max-width: 90%;
+            transform: translateY(-40%);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        .modal-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .modal-body {
+            padding: 10px 0;
+            max-height: 400px;
+            overflow-y: auto;
+            line-height: 1.8;
+        }
+        .modal-body p {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .modal-body strong {
+            color: #666;
+            display: inline-block;
+            width: 80px;
+        }
+        .modal-footer {
+            margin-top: 15px;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+            text-align: right;
+        }
+        .modal-btn {
+            background-color: #9ca3af;
+            color: white;
+            border: none;
+            padding: 6px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .modal-btn:hover {
+            background-color: #6b7280;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 主体内容 -->
+    <div class="main-container">
+        <!-- 左侧菜单 -->
+        <div class="sidebar" id="sidebar">
+            <!-- 菜单容器 -->
+            <div class="menu-container" id="menuContainer">
+                <!-- 信息管理 -->
+                <div class="menu-item menu-item-parent" onclick="toggleSubmenu(this)">
+                    <i class="fa fa-info-circle"></i>
+                    <span>信息管理</span>
+                    <i class="fa fa-angle-down submenu-arrow"></i>
+                </div>
+                <div class="submenu-container" style="display: none;">
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '新闻管理', '新闻管理')">
+                        <i class="fa fa-newspaper-o"></i>
+                        <span>新闻管理</span>
+                    </div>
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '站内信管理', '站内信管理')">
+                        <i class="fa fa-envelope"></i>
+                        <span>站内信管理</span>
+                    </div>
+                </div>
+
+                <!-- 资源管理 -->
+                <div class="menu-item menu-item-parent" onclick="toggleSubmenu(this)">
+                    <i class="fa fa-book"></i>
+                    <span>资源管理</span>
+                    <i class="fa fa-angle-down submenu-arrow"></i>
+                </div>
+                <div class="submenu-container" style="display: none;">
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '课程管理', '课程管理')">
+                        <i class="fa fa-book"></i>
+                        <span>课程管理</span>
+                    </div>
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '电子书管理', '电子书管理')">
+                        <i class="fa fa-book"></i>
+                        <span>电子书管理</span>
+                    </div>
+                </div>
+
+                <!-- 专栏管理 -->
+                <div class="menu-item" onclick="handleMenuClick(this, '专栏管理', '专栏管理')">
+                    <i class="fa fa-columns"></i>
+                    <span>专栏管理</span>
+                </div>
+
+                <!-- 教务管理 -->
+                <div class="menu-item menu-item-parent" onclick="toggleSubmenu(this)">
+                    <i class="fa fa-graduation-cap"></i>
+                    <span>教务管理</span>
+                    <i class="fa fa-angle-down submenu-arrow"></i>
+                </div>
+                <div class="submenu-container" style="display: none;">
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '班级计划', '班级计划')">
+                        <i class="fa fa-calendar-check-o"></i>
+                        <span>班级计划</span>
+                    </div>
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '班级创建', '班级创建')">
+                        <i class="fa fa-plus-square"></i>
+                        <span>班级创建</span>
+                    </div>
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '考试管理', '考试管理')">
+                        <i class="fa fa-file-text-o"></i>
+                        <span>考试管理</span>
+                    </div>
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '问卷管理', '问卷管理')">
+                        <i class="fa fa-question-circle"></i>
+                        <span>问卷管理</span>
+                    </div>
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '直播管理', '直播管理')">
+                        <i class="fa fa-video-camera"></i>
+                        <span>直播管理</span>
+                    </div>
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '评估管理', '评估管理')">
+                        <i class="fa fa-star"></i>
+                        <span>评估管理</span>
+                    </div>
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '本地师资库管理', '本地师资库管理')">
+                        <i class="fa fa-users"></i>
+                        <span>本地师资库管理</span>
+                    </div>
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '总课表管理', '总课表管理')">
+                        <i class="fa fa-table"></i>
+                        <span>总课表管理</span>
+                    </div>
+                </div>
+
+                <!-- 班级管理 -->
+                <div class="menu-item" onclick="handleMenuClick(this, '班级管理', '班级管理')">
+                    <i class="fa fa-users"></i>
+                    <span>班级管理</span>
+                </div>
+
+                <!-- 平台学员管理 -->
+                <div class="menu-item" onclick="handleMenuClick(this, '平台学员管理', '平台学员管理')">
+                    <i class="fa fa-user"></i>
+                    <span>平台学员管理</span>
+                </div>
+
+                <!-- 协同工作管理 -->
+                <div class="menu-item menu-item-parent" onclick="toggleSubmenu(this)">
+                    <i class="fa fa-share-alt"></i>
+                    <span>协同工作管理</span>
+                    <i class="fa fa-angle-down submenu-arrow"></i>
+                </div>
+                <div class="submenu-container" style="display: none;">
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '共享课程申报', '共享课程申报')">
+                        <i class="fa fa-upload"></i>
+                        <span>共享课程申报</span>
+                    </div>
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '共享基地申报', 'base-declare')">
+                        <i class="fa fa-building-o"></i>
+                        <span>共享基地申报</span>
+                    </div>
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '共享师资申报', '共享师资申报')">
+                        <i class="fa fa-user-plus"></i>
+                        <span>共享师资申报</span>
+                    </div>
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '共享资源审核', '共享资源审核')">
+                        <i class="fa fa-check-square"></i>
+                        <span>共享资源审核</span>
+                    </div>
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '组织用户管理', '组织用户管理')">
+                        <i class="fa fa-sitemap"></i>
+                        <span>组织用户管理</span>
+                    </div>
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '共享资源查询', '共享资源查询')">
+                        <i class="fa fa-search"></i>
+                        <span>共享资源查询</span>
+                    </div>
+                </div>
+
+                <!-- 系统管理 -->
+                <div class="menu-item menu-item-parent" onclick="toggleSubmenu(this)">
+                    <i class="fa fa-cogs"></i>
+                    <span>系统管理</span>
+                    <i class="fa fa-angle-down submenu-arrow"></i>
+                </div>
+                <div class="submenu-container" style="display: none;">
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '注册学员管理', '注册学员管理')">
+                        <i class="fa fa-id-card"></i>
+                        <span>注册学员管理</span>
+                    </div>
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '分平台管理', '分平台管理')">
+                        <i class="fa fa-sitemap"></i>
+                        <span>分平台管理</span>
+                    </div>
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '日志管理', '日志管理')">
+                        <i class="fa fa-file-text"></i>
+                        <span>日志管理</span>
+                    </div>
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '角色权限管理', '角色权限管理')">
+                        <i class="fa fa-lock"></i>
+                        <span>角色权限管理</span>
+                    </div>
+                    <div class="menu-item submenu-item" onclick="handleMenuClick(this, '运行监控管理', '运行监控管理')">
+                        <i class="fa fa-tachometer"></i>
+                        <span>运行监控管理</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧内容展示 -->
+        <div class="content-area">
+
+            <!-- 页面内容 -->
+            <div class="page-content" id="pageContent">
+                <!-- 内容由JS生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗组件 -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+      <div class="modal">
+        <div class="modal-header">
+          <h3 class="modal-title">班级详情</h3>
+          <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="modalContent">
+          <!-- 内容将通过JS动态填充 -->
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn" onclick="closeModal()">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+        // 模拟菜单数据
+        const menus = {
+            platform: [
+                { 
+                    name: "信息管理", icon: "fa-info-circle",
+                    children: [
+                        { name: "新闻管理", icon: "fa-newspaper-o" },
+                        { name: "站内信管理", icon: "fa-envelope" }
+                    ]
+                },
+                { 
+                    name: "资源管理", icon: "fa-book",
+                    children: [
+                        { name: "课程管理", icon: "fa-book" },
+                        { name: "电子书管理", icon: "fa-book" }
+                    ]
+                },
+                { name: "专栏管理", icon: "fa-columns" },
+                { 
+                    name: "教务管理", icon: "fa-graduation-cap",
+                    children: [
+                        { name: "班级计划", icon: "fa-calendar-check-o" },
+                        { name: "班级创建", icon: "fa-plus-square" },
+                        { name: "考试管理", icon: "fa-file-text-o" },
+                        { name: "问卷管理", icon: "fa-question-circle" },
+                        { name: "直播管理", icon: "fa-video-camera" },
+                        { name: "评估管理", icon: "fa-star" },
+                        { name: "本地师资库管理", icon: "fa-users" },
+                        { name: "总课表管理", icon: "fa-table" }
+                    ]
+                },
+                { name: "班级管理", icon: "fa-users" },
+                { name: "平台学员管理", icon: "fa-user" },
+                { 
+                    name: "协同工作管理", icon: "fa-share-alt",
+                    children: [
+                        { name: "共享课程申报", icon: "fa-upload" },
+                        { name: "共享基地申报", icon: "fa-building-o", id: "base-declare" },
+                        { name: "共享师资申报", icon: "fa-user-plus" },
+                        { name: "共享资源审核", icon: "fa-check-square" },
+                        { name: "组织用户管理", icon: "fa-sitemap" },
+                        { name: "共享资源查询", icon: "fa-search" }
+                    ]
+                },
+                { 
+                    name: "系统管理", icon: "fa-cogs",
+                    children: [
+                        { name: "注册学员管理", icon: "fa-id-card" },
+                        { name: "分平台管理", icon: "fa-sitemap" },
+                        { name: "日志管理", icon: "fa-file-text" },
+                        { name: "角色权限管理", icon: "fa-lock" },
+                        { name: "运行监控管理", icon: "fa-tachometer" }
+                    ]
+                }
+            ]
+        };
+
+        let currentApp = 'platform';
+        let currentMenu = null;
+
+        // 初始化
+        window.onload = function() {
+            loadPage({name: '首页'});
+            resetHeight();
+        };
+
+        // 关闭弹窗
+        function closeModal(e) {
+            // 如果传入了事件对象，说明是点击遮罩层，需要判断点击目标
+            if (e) {
+                if (e.target.id === 'modalOverlay') {
+                    document.getElementById('modalOverlay').style.display = 'none';
+                }
+            } else {
+                // 直接调用（点击按钮），直接关闭
+                document.getElementById('modalOverlay').style.display = 'none';
+            }
+        }
+
+        // 监听来自父页面的消息
+        window.addEventListener('message', function(event) {
+            if (event.data === 'showHome') {
+                loadPage({name: '首页'});
+                // 清除菜单选中状态
+                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+            }
+        });
+
+        // 切换应用
+        // 已取消学习/工作平台切换，统一为平台管理
+
+        // 切换子菜单展开/收起
+        function toggleSubmenu(el) {
+            const submenu = el.nextElementSibling;
+            const arrow = el.querySelector('.submenu-arrow');
+            const isCurrentlyOpen = submenu.style.display !== 'none';
+            
+            // 关闭所有其他一级菜单的子菜单
+            document.querySelectorAll('.menu-item-parent').forEach(parent => {
+                if (parent !== el) {
+                    const otherSubmenu = parent.nextElementSibling;
+                    const otherArrow = parent.querySelector('.submenu-arrow');
+                    if (otherSubmenu) {
+                        otherSubmenu.style.display = 'none';
+                        if (otherArrow) {
+                            otherArrow.style.transform = 'rotate(0deg)';
+                        }
+                        parent.classList.remove('active');
+                    }
+                }
+            });
+            
+            // 切换当前菜单状态
+            if (isCurrentlyOpen) {
+                submenu.style.display = 'none';
+                arrow.style.transform = 'rotate(0deg)';
+                el.classList.remove('active');
+            } else {
+                submenu.style.display = 'block';
+                arrow.style.transform = 'rotate(180deg)';
+                el.classList.add('active');
+            }
+        }
+
+        // 菜单点击处理
+        function handleMenuClick(el, name, id) {
+            // 移除所有激活状态(不包括父级菜单)
+            document.querySelectorAll('.menu-item:not(.menu-item-parent)').forEach(item => item.classList.remove('active'));
+            // 添加当前激活状态
+            el.classList.add('active');
+            
+            loadPage({name: name, id: id});
+            resetHeight();
+        }
+
+        // 加载页面内容
+        function loadPage(item) {
+            const contentEl = document.getElementById('pageContent');
+            
+            // 清空内容
+            contentEl.innerHTML = '';
+
+            // 根据菜单ID或名称渲染不同内容
+            if (item.name === '首页') {
+                renderDashboard(contentEl);
+            } else if (item.id === 'base-declare' || item.name === '基地申报管理') {
+                renderBaseListPage(contentEl);
+            } else if (item.name === '班级排课') {
+                renderSchedulePage(contentEl);
+            } else if (item.name === '注册用户管理') {
+                renderUUIDUserPage(contentEl);
+            } else if (item.name === '课程申报管理') {
+                renderCourseDeclarePage(contentEl);
+            } else if (item.name === '组织用户管理') {
+                renderOrgUserPage(contentEl, item.name);
+            } else if (item.name === '共建共享资源中心') {
+                renderResourceCenterPage(contentEl);
+            } else if (item.name === '数据看板') {
+                renderDataBoardPage(contentEl);
+            } else {
+                renderGenericTable(contentEl, item.name);
+            }
+            // 延迟执行高度调整，确保DOM渲染完成
+            setTimeout(resetHeight, 100);
+        }
+
+        // 渲染仪表盘
+        function renderDashboard(container) {
+            const themeColor = 'var(--primary-color)';
+            
+            const html = `
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 24px;">
+                    <div style="background: white; border-radius: 8px; padding: 24px; border: 1px solid #e8e8e8; box-shadow: 0 2px 8px rgba(0,0,0,0.06); position: relative; overflow: hidden;">
+                        <div style="position: absolute; right: -10px; top: -10px; font-size: 80px; opacity: 0.05; color: var(--primary-color);"><i class="fa fa-users"></i></div>
+                        <div style="position: relative; z-index: 1;">
+                            <div style="font-size: 14px; color: #666; margin-bottom: 10px;">学员总数</div>
+                            <div style="font-size: 36px; font-weight: bold; color: #c3181f; margin-bottom: 8px;">2,345</div>
+                            <div style="font-size: 12px; color: #52c41a;"><i class="fa fa-arrow-up"></i> 本周新增 67 人</div>
+                        </div>
+                    </div>
+                    <div style="background: white; border-radius: 8px; padding: 24px; border: 1px solid #e8e8e8; box-shadow: 0 2px 8px rgba(0,0,0,0.06); position: relative; overflow: hidden;">
+                        <div style="position: absolute; right: -10px; top: -10px; font-size: 80px; opacity: 0.05; color: var(--primary-color);"><i class="fa fa-book"></i></div>
+                        <div style="position: relative; z-index: 1;">
+                            <div style="font-size: 14px; color: #666; margin-bottom: 10px;">在线课程</div>
+                            <div style="font-size: 36px; font-weight: bold; color: #c3181f; margin-bottom: 8px;">156</div>
+                            <div style="font-size: 12px; color: #faad14;"><i class="fa fa-fire"></i> 本月热度排行</div>
+                        </div>
+                    </div>
+                    <div style="background: white; border-radius: 8px; padding: 24px; border: 1px solid #e8e8e8; box-shadow: 0 2px 8px rgba(0,0,0,0.06); position: relative; overflow: hidden;">
+                        <div style="position: absolute; right: -10px; top: -10px; font-size: 80px; opacity: 0.05; color: var(--primary-color);"><i class="fa fa-graduation-cap"></i></div>
+                        <div style="position: relative; z-index: 1;">
+                            <div style="font-size: 14px; color: #666; margin-bottom: 10px;">进行中班级</div>
+                            <div style="font-size: 36px; font-weight: bold; color: #c3181f; margin-bottom: 8px;">28</div>
+                            <div style="font-size: 12px; color: #999;"><i class="fa fa-check-circle"></i> 12个即将结业</div>
+                        </div>
+                    </div>
+                    <div style="background: white; border-radius: 8px; padding: 24px; border: 1px solid #e8e8e8; box-shadow: 0 2px 8px rgba(0,0,0,0.06); position: relative; overflow: hidden;">
+                        <div style="position: absolute; right: -10px; top: -10px; font-size: 80px; opacity: 0.05; color: var(--primary-color);"><i class="fa fa-share-alt"></i></div>
+                        <div style="position: relative; z-index: 1;">
+                            <div style="font-size: 14px; color: #666; margin-bottom: 10px;">共享资源总数</div>
+                            <div style="font-size: 36px; font-weight: bold; color: #c3181f; margin-bottom: 8px;">2,476</div>
+                            <div style="font-size: 12px; color: #999;"><i class="fa fa-fire"></i> 本周热度上升</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 24px;">
+                    <div style="background: white; border-radius: 10px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3 style="font-size: 18px; font-weight: 600; margin: 0; padding-left: 12px; border-left: 4px solid var(--accent-color);">平台运行动态</h3>
+                            <span style="font-size: 14px; color: #999;">最近7天</span>
+                        </div>
+                        <div style="height: 280px; background: linear-gradient(to bottom, #fff 0%, #f9f9f9 100%); border-radius: 8px; padding: 20px; position: relative;">
+                            <div style="display: flex; align-items: flex-end; justify-content: space-around; height: 200px;">
+                                <div style="text-align: center;">
+                                    <div style="width: 50px; height: 120px; background: linear-gradient(to top, #c3181f, #d6454b); border-radius: 8px 8px 0 0; margin-bottom: 10px; position: relative;">
+                                        <span style="position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-weight: bold; color: #333;">18</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #666;">周一</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="width: 50px; height: 150px; background: linear-gradient(to top, #c3181f, #d6454b); border-radius: 8px 8px 0 0; margin-bottom: 10px; position: relative;">
+                                        <span style="position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-weight: bold; color: #333;">23</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #666;">周二</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="width: 50px; height: 95px; background: linear-gradient(to top, #c3181f, #d6454b); border-radius: 8px 8px 0 0; margin-bottom: 10px; position: relative;">
+                                        <span style="position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-weight: bold; color: #333;">15</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #666;">周三</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="width: 50px; height: 180px; background: linear-gradient(to top, #c3181f, #d6454b); border-radius: 8px 8px 0 0; margin-bottom: 10px; position: relative;">
+                                        <span style="position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-weight: bold; color: #333;">28</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #666;">周四</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="width: 50px; height: 130px; background: linear-gradient(to top, #c3181f, #d6454b); border-radius: 8px 8px 0 0; margin-bottom: 10px; position: relative;">
+                                        <span style="position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-weight: bold; color: #333;">20</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #666;">周五</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="background: white; border-radius: 8px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #e8e8e8;">
+                        <h3 style="font-size: 18px; font-weight: 600; margin: 0 0 20px 0; padding-left: 12px; border-left: 4px solid var(--primary-color);">快捷操作</h3>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <div style="padding: 16px; background: white; border: 1px solid #e8e8e8; border-radius: 6px; cursor: pointer; transition: all 0.3s;" onmouseover="this.style.borderColor='var(--primary-color)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'" onmouseout="this.style.borderColor='#e8e8e8'; this.style.boxShadow='none'">
+                                <div style="display: flex; align-items: center;">
+                                    <div style="width: 40px; height: 40px; background: #f7fafc; border-radius: 6px; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
+                                        <i class="fa fa-upload" style="font-size: 18px; color: var(--primary-color);"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 600; color: #333; margin-bottom: 2px;">资源申报</div>
+                                        <div style="font-size: 12px; color: #999;">提交共享资源</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="padding: 16px; background: white; border: 1px solid #e8e8e8; border-radius: 6px; cursor: pointer; transition: all 0.3s;" onmouseover="this.style.borderColor='var(--primary-color)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'" onmouseout="this.style.borderColor='#e8e8e8'; this.style.boxShadow='none'">
+                                <div style="display: flex; align-items: center;">
+                                    <div style="width: 40px; height: 40px; background: #f7fafc; border-radius: 6px; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
+                                        <i class="fa fa-graduation-cap" style="font-size: 18px; color: var(--primary-color);"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 600; color: #333; margin-bottom: 2px;">教务管理</div>
+                                        <div style="font-size: 12px; color: #999;">管理班级与考试</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="padding: 16px; background: white; border: 1px solid #e8e8e8; border-radius: 6px; cursor: pointer; transition: all 0.3s;" onmouseover="this.style.borderColor='var(--primary-color)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'" onmouseout="this.style.borderColor='#e8e8e8'; this.style.boxShadow='none'">
+                                <div style="display: flex; align-items: center;">
+                                    <div style="width: 40px; height: 40px; background: #f7fafc; border-radius: 6px; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
+                                        <i class="fa fa-user-plus" style="font-size: 18px; color: var(--primary-color);"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 600; color: #333; margin-bottom: 2px;">学员管理</div>
+                                        <div style="font-size: 12px; color: #999;">管理平台学员</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div style="background: white; border-radius: 10px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                        <h3 style="font-size: 18px; font-weight: 600; margin: 0 0 20px 0; padding-left: 12px; border-left: 4px solid var(--accent-color);">待办事项</h3>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <div style="display: flex; align-items: center; padding: 12px; background: #fff7e6; border-left: 3px solid #faad14; border-radius: 4px;">
+                                <i class="fa fa-clock-o" style="color: #faad14; font-size: 20px; margin-right: 12px;"></i>
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 500; margin-bottom: 4px;">23个资源申报待审核</div>
+                                    <div style="font-size: 12px; color: #999;">需在3天内完成审核</div>
+                                </div>
+                                <button class="btn btn-primary" style="padding: 6px 16px;">处理</button>
+                            </div>
+                            <div style="display: flex; align-items: center; padding: 12px; background: #e6f7ff; border-left: 3px solid #1890ff; border-radius: 4px;">
+                                <i class="fa fa-file-text-o" style="color: #1890ff; font-size: 20px; margin-right: 12px;"></i>
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 500; margin-bottom: 4px;">15个教务申请待处理</div>
+                                    <div style="font-size: 12px; color: #999;">需在5天内完成处理</div>
+                                </div>
+                                <button class="btn btn-primary" style="padding: 6px 16px;">处理</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="background: white; border-radius: 10px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                        <h3 style="font-size: 18px; font-weight: 600; margin: 0 0 20px 0; padding-left: 12px; border-left: 4px solid var(--accent-color);">系统公告</h3>
+                        <div style="display: flex; flex-direction: column; gap: 16px;">
+                            <div style="padding-bottom: 16px; border-bottom: 1px solid #f0f0f0;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <span style="background: #c3181f; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px;">重要</span>
+                                    <span style="font-size: 12px; color: #999;">2023-10-25</span>
+                                </div>
+                                <div style="font-weight: 500; margin-bottom: 6px; cursor: pointer;" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='#333'">关于开展2023年度资源共建共享工作的通知</div>
+                                <div style="font-size: 13px; color: #666; line-height: 1.6;">为进一步推进全国社院系统资源共建共享...</div>
+                            </div>
+                            <div style="padding-bottom: 16px; border-bottom: 1px solid #f0f0f0;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <span style="background: #faad14; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px;">通知</span>
+                                    <span style="font-size: 12px; color: #999;">2023-10-23</span>
+                                </div>
+                                <div style="font-weight: 500; margin-bottom: 6px; cursor: pointer;" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='#333'">平台管理系统升级维护通知</div>
+                                <div style="font-size: 13px; color: #666; line-height: 1.6;">定于10月28日22:00-24:00进行系统维护...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        // 渲染班级详情/管理页面
+        function renderClassDetail(container, rowData, mode) {
+            // 如果是查看模式，使用弹窗显示
+            if (mode === 'view') {
+                const modalOverlay = document.getElementById("modalOverlay");
+                const modalContent = document.getElementById("modalContent");
+                
+                // 补充一些模拟的详细字段
+                const data = {
+                    ...rowData,
+                    '描述': rowData['描述'] || '这是一个关于' + rowData['班级名称'] + '的详细描述信息，包含了班级的教学目标、课程安排等内容。',
+                    '创建时间': '2023-09-01'
+                };
+
+                modalContent.innerHTML = `
+                    <p><strong>班级名称：</strong>${data['班级名称']}</p>
+                    <p><strong>班级类别：</strong>${data['类别']}</p>
+                    <p><strong>班主任：</strong>${data['班主任']}</p>
+                    <p><strong>起止时间：</strong>${data['开始日期']} 至 ${data['结束日期']}</p>
+                    <p><strong>班级状态：</strong>${data['状态']}</p>
+                    <p><strong>班级描述：</strong>${data['描述']}</p>
+                `;
+                
+                modalOverlay.style.display = "flex";
+                return;
+            }
+
+            const isEdit = mode === 'edit' || mode === 'add';
+            const isAdd = mode === 'add';
+            const title = isAdd ? '新增班级' : '班级管理';
+            const readonlyAttr = isEdit ? '' : 'readonly';
+            const disabledAttr = isEdit ? '' : 'disabled';
+            
+            // 补充一些模拟的详细字段
+            const data = isAdd ? {} : {
+                ...rowData,
+                '描述': rowData['描述'] || '这是一个关于' + rowData['班级名称'] + '的详细描述信息，包含了班级的教学目标、课程安排等内容。',
+                '创建时间': '2023-09-01'
+            };
+
+            const html = `
+                <div class="edit-form-container">
+                    <div class="edit-header">
+                        <div class="edit-title">${title} ${isAdd ? '' : '- ' + data['班级名称']}</div>
+                    </div>
+                    
+                    <div class="edit-form-row">
+                        <div class="edit-label">班级名称:</div>
+                        <div class="edit-input-wrapper">
+                            <input type="text" class="edit-input" value="${data['班级名称'] || ''}" ${readonlyAttr} placeholder="请输入班级名称">
+                        </div>
+                    </div>
+                    <div class="edit-form-row">
+                        <div class="edit-label">班级类别:</div>
+                        <div class="edit-input-wrapper">
+                            <select class="edit-input" ${disabledAttr}>
+                                <option value="">请选择班级类别</option>
+                                <option value="线上班" ${data['类别'] === '线上班' ? 'selected' : ''}>线上班</option>
+                                <option value="线下班" ${data['类别'] === '线下班' ? 'selected' : ''}>线下班</option>
+                                <option value="混合班" ${data['类别'] === '混合班' ? 'selected' : ''}>混合班</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="edit-form-row">
+                        <div class="edit-label">班主任:</div>
+                        <div class="edit-input-wrapper">
+                            <input type="text" class="edit-input" value="${data['班主任'] || ''}" ${readonlyAttr} placeholder="请输入班主任姓名">
+                        </div>
+                    </div>
+                    <div class="edit-form-row">
+                        <div class="edit-label">起止时间:</div>
+                        <div class="edit-input-wrapper" style="display: flex; gap: 10px; align-items: center;">
+                            <input type="text" class="edit-input" value="${data['开始日期'] || ''}" ${readonlyAttr} placeholder="开始日期">
+                            <span>至</span>
+                            <input type="text" class="edit-input" value="${data['结束日期'] || ''}" ${readonlyAttr} placeholder="结束日期">
+                        </div>
+                    </div>
+                    <div class="edit-form-row">
+                        <div class="edit-label">班级状态:</div>
+                        <div class="edit-input-wrapper">
+                             <select class="edit-input" ${disabledAttr}>
+                                <option value="未开始" ${data['状态'] === '未开始' ? 'selected' : ''}>未开始</option>
+                                <option value="进行中" ${data['状态'] === '进行中' ? 'selected' : ''}>进行中</option>
+                                <option value="已结束" ${data['状态'] === '已结束' ? 'selected' : ''}>已结束</option>
+                            </select>
+                        </div>
+                    </div>
+                     <div class="edit-form-row">
+                        <div class="edit-label">班级描述:</div>
+                        <div class="edit-input-wrapper">
+                            <textarea class="edit-textarea" ${readonlyAttr} style="height: 100px;" placeholder="请输入班级描述">${data['描述'] || ''}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        ${isEdit ? `<button class="btn btn-primary" onclick="alert('${isAdd ? '新增成功！' : '保存成功！'}'); renderGenericTable(document.getElementById('pageContent'), '班级管理');">${isAdd ? '提交新增' : '保存修改'}</button>` : ''}
+                        <button class="btn btn-default" onclick="renderGenericTable(document.getElementById('pageContent'), '班级管理')">返回列表</button>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        // 渲染新闻详情/管理页面
+        function renderNewsDetail(container, rowData, mode) {
+            // 如果是查看模式，使用弹窗显示
+            if (mode === 'view') {
+                const modalOverlay = document.getElementById("modalOverlay");
+                const modalContent = document.getElementById("modalContent");
+                const modalTitle = document.querySelector(".modal-title");
+                
+                modalTitle.textContent = "新闻详情";
+                
+                // 补充一些模拟的详细字段
+                const data = {
+                    ...rowData,
+                    '内容': rowData['内容'] || '这是一篇关于' + rowData['标题'] + '的详细新闻内容。这里包含了新闻的正文、图片等丰富信息。',
+                    '发布时间': rowData['发布时间'] || '2023-10-25'
+                };
+
+                modalContent.innerHTML = `
+                    <p><strong>标题：</strong>${data['标题']}</p>
+                    <p><strong>分类：</strong>${data['分类']}</p>
+                    <p><strong>发布人：</strong>${data['发布人']}</p>
+                    <p><strong>发布时间：</strong>${data['发布时间']}</p>
+                    <p><strong>状态：</strong>${data['状态']}</p>
+                    <p><strong>内容摘要：</strong>${data['内容']}</p>
+                `;
+                
+                modalOverlay.style.display = "flex";
+                return;
+            }
+
+            const isEdit = mode === 'edit' || mode === 'add';
+            const isAdd = mode === 'add';
+            const title = isAdd ? '新增新闻' : '新闻管理';
+            const readonlyAttr = isEdit ? '' : 'readonly';
+            const disabledAttr = isEdit ? '' : 'disabled';
+            
+            const data = isAdd ? {} : {
+                ...rowData,
+                '内容': rowData['内容'] || '这是一篇关于' + rowData['标题'] + '的详细新闻内容。',
+            };
+
+            const html = `
+                <div class="edit-form-container">
+                    <div class="edit-header">
+                        <div class="edit-title">${title} ${isAdd ? '' : '- ' + data['标题']}</div>
+                    </div>
+                    
+                    <div class="edit-form-row">
+                        <div class="edit-label">新闻标题:</div>
+                        <div class="edit-input-wrapper">
+                            <input type="text" class="edit-input" value="${data['标题'] || ''}" ${readonlyAttr} placeholder="请输入新闻标题">
+                        </div>
+                    </div>
+                    <div class="edit-form-row">
+                        <div class="edit-label">新闻分类:</div>
+                        <div class="edit-input-wrapper">
+                            <select class="edit-input" ${disabledAttr}>
+                                <option value="">请选择分类</option>
+                                <option value="公司新闻" ${data['分类'] === '公司新闻' ? 'selected' : ''}>公司新闻</option>
+                                <option value="行业动态" ${data['分类'] === '行业动态' ? 'selected' : ''}>行业动态</option>
+                                <option value="通知公告" ${data['分类'] === '通知公告' ? 'selected' : ''}>通知公告</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="edit-form-row">
+                        <div class="edit-label">发布人:</div>
+                        <div class="edit-input-wrapper">
+                            <input type="text" class="edit-input" value="${data['发布人'] || ''}" ${readonlyAttr} placeholder="请输入发布人姓名">
+                        </div>
+                    </div>
+                    <div class="edit-form-row">
+                        <div class="edit-label">发布时间:</div>
+                        <div class="edit-input-wrapper">
+                            <input type="text" class="edit-input" value="${data['发布时间'] || ''}" ${readonlyAttr} placeholder="选择发布时间">
+                        </div>
+                    </div>
+                    <div class="edit-form-row">
+                        <div class="edit-label">状态:</div>
+                        <div class="edit-input-wrapper">
+                             <select class="edit-input" ${disabledAttr}>
+                                <option value="已发布" ${data['状态'] === '已发布' ? 'selected' : ''}>已发布</option>
+                                <option value="草稿" ${data['状态'] === '草稿' ? 'selected' : ''}>草稿</option>
+                                <option value="下架" ${data['状态'] === '下架' ? 'selected' : ''}>下架</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="edit-form-row">
+                        <div class="edit-label">封面图:</div>
+                        <div class="edit-input-wrapper">
+                            <div class="upload-box">
+                                <i class="fa fa-plus" style="font-size: 24px; margin-bottom: 8px;"></i>
+                                <span>上传封面</span>
+                            </div>
+                        </div>
+                    </div>
+                     <div class="edit-form-row">
+                        <div class="edit-label">新闻内容:</div>
+                        <div class="edit-input-wrapper">
+                            <textarea class="edit-textarea" ${readonlyAttr} style="height: 200px;" placeholder="请输入新闻内容">${data['内容'] || ''}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        ${isEdit ? `<button class="btn btn-primary" onclick="alert('${isAdd ? '新增成功！' : '保存成功！'}'); renderGenericTable(document.getElementById('pageContent'), '新闻管理');">${isAdd ? '提交新增' : '保存修改'}</button>` : ''}
+                        <button class="btn btn-default" onclick="renderGenericTable(document.getElementById('pageContent'), '新闻管理')">返回列表</button>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        // 渲染课程详情/管理页面
+        function renderCourseDetail(container, rowData, mode) {
+            // 如果是查看模式，使用弹窗显示
+            if (mode === 'view') {
+                const modalOverlay = document.getElementById("modalOverlay");
+                const modalContent = document.getElementById("modalContent");
+                const modalTitle = document.querySelector(".modal-title");
+                
+                modalTitle.textContent = "课程详情";
+                
+                const data = {
+                    ...rowData,
+                    '简介': rowData['简介'] || '这是关于' + rowData['课程名称'] + '的课程简介。本课程旨在帮助学员掌握核心知识点。',
+                };
+
+                modalContent.innerHTML = `
+                    <p><strong>课程名称：</strong>${data['课程名称']}</p>
+                    <p><strong>讲师：</strong>${data['讲师']}</p>
+                    <p><strong>类型：</strong>${data['类型']}</p>
+                    <p><strong>学时：</strong>${data['学时']}</p>
+                    <p><strong>状态：</strong>${data['状态']}</p>
+                    <p><strong>课程简介：</strong>${data['简介']}</p>
+                `;
+                
+                modalOverlay.style.display = "flex";
+                return;
+            }
+
+            const isEdit = mode === 'edit' || mode === 'add';
+            const isAdd = mode === 'add';
+            const title = isAdd ? '新增课程' : '课程管理';
+            const readonlyAttr = isEdit ? '' : 'readonly';
+            const disabledAttr = isEdit ? '' : 'disabled';
+            
+            const data = isAdd ? {} : {
+                ...rowData,
+                '简介': rowData['简介'] || '这是关于' + rowData['课程名称'] + '的课程简介。',
+            };
+
+            const html = `
+                <div class="edit-form-container">
+                    <div class="edit-header">
+                        <div class="edit-title">${title} ${isAdd ? '' : '- ' + data['课程名称']}</div>
+                    </div>
+                    
+                    <div class="edit-form-row">
+                        <div class="edit-label">课程名称:</div>
+                        <div class="edit-input-wrapper">
+                            <input type="text" class="edit-input" value="${data['课程名称'] || ''}" ${readonlyAttr} placeholder="请输入课程名称">
+                        </div>
+                    </div>
+                    <div class="edit-form-row">
+                        <div class="edit-label">讲师:</div>
+                        <div class="edit-input-wrapper">
+                            <input type="text" class="edit-input" value="${data['讲师'] || ''}" ${readonlyAttr} placeholder="请输入讲师姓名">
+                        </div>
+                    </div>
+                    <div class="edit-form-row">
+                        <div class="edit-label">课程类型:</div>
+                        <div class="edit-input-wrapper">
+                            <select class="edit-input" ${disabledAttr}>
+                                <option value="">请选择类型</option>
+                                <option value="视频课程" ${data['类型'] === '视频课程' ? 'selected' : ''}>视频课程</option>
+                                <option value="音频课程" ${data['类型'] === '音频课程' ? 'selected' : ''}>音频课程</option>
+                                <option value="图文课程" ${data['类型'] === '图文课程' ? 'selected' : ''}>图文课程</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="edit-form-row">
+                        <div class="edit-label">学时:</div>
+                        <div class="edit-input-wrapper">
+                            <input type="number" class="edit-input" value="${data['学时'] || ''}" ${readonlyAttr} placeholder="请输入学时">
+                        </div>
+                    </div>
+                    <div class="edit-form-row">
+                        <div class="edit-label">状态:</div>
+                        <div class="edit-input-wrapper">
+                             <select class="edit-input" ${disabledAttr}>
+                                <option value="已发布" ${data['状态'] === '已发布' ? 'selected' : ''}>已发布</option>
+                                <option value="未发布" ${data['状态'] === '未发布' ? 'selected' : ''}>未发布</option>
+                                <option value="下架" ${data['状态'] === '下架' ? 'selected' : ''}>下架</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="edit-form-row">
+                        <div class="edit-label">课程封面:</div>
+                        <div class="edit-input-wrapper">
+                            <div class="upload-box">
+                                <i class="fa fa-plus" style="font-size: 24px; margin-bottom: 8px;"></i>
+                                <span>上传封面</span>
+                            </div>
+                        </div>
+                    </div>
+                     <div class="edit-form-row">
+                        <div class="edit-label">课程简介:</div>
+                        <div class="edit-input-wrapper">
+                            <textarea class="edit-textarea" ${readonlyAttr} style="height: 150px;" placeholder="请输入课程简介">${data['简介'] || ''}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        ${isEdit ? `<button class="btn btn-primary" onclick="alert('${isAdd ? '新增成功！' : '保存成功！'}'); renderGenericTable(document.getElementById('pageContent'), '课程管理');">${isAdd ? '提交新增' : '保存修改'}</button>` : ''}
+                        <button class="btn btn-default" onclick="renderGenericTable(document.getElementById('pageContent'), '课程管理')">返回列表</button>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        // 渲染通用列表页
+        function renderGenericTable(container, pageName) {
+            // 根据页面名称获取列定义
+            const columns = getColumnsForPage(pageName);
+            
+            // 生成模拟数据
+            const mockData = generateMockData(columns, 5, pageName);
+
+            let thHtml = '';
+            columns.forEach(col => thHtml += `<th>${col}</th>`);
+            thHtml += '<th>操作</th>';
+
+            let trHtml = '';
+            mockData.forEach((row, index) => {
+                let tdHtml = '';
+                columns.forEach(col => {
+                    let val = row[col];
+                    // 简单的状态处理
+                    if (col.includes('状态')) {
+                        if (pageName === '班级管理') {
+                            let statusClass = 'status-success';
+                            let style = '';
+                            if (val === '未开始') statusClass = 'status-pending';
+                            else if (val === '已结束') style = 'background:#f5f5f5;color:#999;border-color:#d9d9d9';
+                            
+                            if (style) {
+                                val = `<span class="status-tag" style="${style}">${val}</span>`;
+                            } else {
+                                val = `<span class="status-tag ${statusClass}">${val}</span>`;
+                            }
+                        } else {
+                            const statusClass = index % 2 === 0 ? 'status-success' : 'status-pending';
+                            const statusText = index % 2 === 0 ? '正常' : '待处理';
+                            val = `<span class="status-tag ${statusClass}">${statusText}</span>`;
+                        }
+                    }
+                    tdHtml += `<td>${val}</td>`;
+                });
+                
+                let actionHtml = '';
+                if (pageName === '班级管理') {
+                    const rowStr = JSON.stringify(row).replace(/"/g, '&quot;');
+                    actionHtml = `
+                        <span class="action-btn" style="color: #c3181f;" onclick="renderClassDetail(document.getElementById('pageContent'), ${rowStr}, 'view')"><i class="fa fa-eye"></i> 查看详情</span>
+                        <span class="action-btn" style="color: #22518d;" onclick="renderClassDetail(document.getElementById('pageContent'), ${rowStr}, 'edit')"><i class="fa fa-cog"></i> 进入管理</span>
+                    `;
+                } else if (pageName === '新闻管理') {
+                    const rowStr = JSON.stringify(row).replace(/"/g, '&quot;');
+                    actionHtml = `
+                        <span class="action-btn" style="color: #c3181f;" onclick="renderNewsDetail(document.getElementById('pageContent'), ${rowStr}, 'view')"><i class="fa fa-eye"></i> 查看详情</span>
+                        <span class="action-btn" style="color: #22518d;" onclick="renderNewsDetail(document.getElementById('pageContent'), ${rowStr}, 'edit')"><i class="fa fa-edit"></i> 编辑</span>
+                    `;
+                } else if (pageName === '课程管理') {
+                    const rowStr = JSON.stringify(row).replace(/"/g, '&quot;');
+                    actionHtml = `
+                        <span class="action-btn" style="color: #c3181f;" onclick="renderCourseDetail(document.getElementById('pageContent'), ${rowStr}, 'view')"><i class="fa fa-eye"></i> 查看详情</span>
+                        <span class="action-btn" style="color: #22518d;" onclick="renderCourseDetail(document.getElementById('pageContent'), ${rowStr}, 'edit')"><i class="fa fa-edit"></i> 编辑</span>
+                    `;
+                } else {
+                    actionHtml = `
+                        <span class="action-btn" style="color: #22518d;"><i class="fa fa-edit"></i> 编辑</span>
+                        <span class="action-btn" style="color: #c3181f;"><i class="fa fa-trash"></i> 删除</span>
+                    `;
+                }
+
+                trHtml += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        ${tdHtml}
+                        <td>
+                            ${actionHtml}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            let filterHtml = '';
+            if (pageName === '班级管理') {
+                filterHtml = `
+                    <div class="form-item" style="width: 100%;">
+                        <span class="form-label">班级类别:</span>
+                        <div class="filter-tags" style="display: inline-flex;">
+                            <span class="filter-tag active" onclick="selectFilter(this)" style="cursor: pointer; padding: 6px 12px; border-radius: 6px; margin-right: 4px; background: var(--primary-color); color: white; font-size: 14px; transition: all 0.2s;">全部</span>
+                            <span class="filter-tag" onclick="selectFilter(this)" style="cursor: pointer; padding: 6px 12px; border-radius: 6px; margin-right: 4px; color: #6b7280; font-size: 14px; transition: all 0.2s;">线上班</span>
+                            <span class="filter-tag" onclick="selectFilter(this)" style="cursor: pointer; padding: 6px 12px; border-radius: 6px; margin-right: 4px; color: #6b7280; font-size: 14px; transition: all 0.2s;">线下班</span>
+                            <span class="filter-tag" onclick="selectFilter(this)" style="cursor: pointer; padding: 6px 12px; border-radius: 6px; margin-right: 4px; color: #6b7280; font-size: 14px; transition: all 0.2s;">混合班</span>
+                        </div>
+                    </div>
+                `;
+            } else if (pageName === '新闻管理') {
+                filterHtml = `
+                    <div class="form-item" style="width: 100%;">
+                        <span class="form-label">新闻分类:</span>
+                        <div class="filter-tags" style="display: inline-flex;">
+                            <span class="filter-tag active" onclick="selectFilter(this)" style="cursor: pointer; padding: 6px 12px; border-radius: 6px; margin-right: 4px; background: var(--primary-color); color: white; font-size: 14px; transition: all 0.2s;">全部</span>
+                            <span class="filter-tag" onclick="selectFilter(this)" style="cursor: pointer; padding: 6px 12px; border-radius: 6px; margin-right: 4px; color: #6b7280; font-size: 14px; transition: all 0.2s;">公司新闻</span>
+                            <span class="filter-tag" onclick="selectFilter(this)" style="cursor: pointer; padding: 6px 12px; border-radius: 6px; margin-right: 4px; color: #6b7280; font-size: 14px; transition: all 0.2s;">行业动态</span>
+                            <span class="filter-tag" onclick="selectFilter(this)" style="cursor: pointer; padding: 6px 12px; border-radius: 6px; margin-right: 4px; color: #6b7280; font-size: 14px; transition: all 0.2s;">通知公告</span>
+                        </div>
+                    </div>
+                `;
+            } else if (pageName === '课程管理') {
+                filterHtml = `
+                    <div class="form-item" style="width: 100%;">
+                        <span class="form-label">课程类型:</span>
+                        <div class="filter-tags" style="display: inline-flex;">
+                            <span class="filter-tag active" onclick="selectFilter(this)" style="cursor: pointer; padding: 6px 12px; border-radius: 6px; margin-right: 4px; background: var(--primary-color); color: white; font-size: 14px; transition: all 0.2s;">全部</span>
+                            <span class="filter-tag" onclick="selectFilter(this)" style="cursor: pointer; padding: 6px 12px; border-radius: 6px; margin-right: 4px; color: #6b7280; font-size: 14px; transition: all 0.2s;">视频课程</span>
+                            <span class="filter-tag" onclick="selectFilter(this)" style="cursor: pointer; padding: 6px 12px; border-radius: 6px; margin-right: 4px; color: #6b7280; font-size: 14px; transition: all 0.2s;">音频课程</span>
+                            <span class="filter-tag" onclick="selectFilter(this)" style="cursor: pointer; padding: 6px 12px; border-radius: 6px; margin-right: 4px; color: #6b7280; font-size: 14px; transition: all 0.2s;">图文课程</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            let statusFilterHtml = '';
+            if (pageName === '班级管理') {
+                statusFilterHtml = `
+                    <div class="form-item">
+                        <span class="form-label">班级状态:</span>
+                        <select class="form-select">
+                            <option value="">全部</option>
+                            <option value="进行中">进行中</option>
+                            <option value="未开始">未开始</option>
+                            <option value="已结束">已结束</option>
+                        </select>
+                    </div>
+                `;
+            } else if (pageName === '新闻管理' || pageName === '课程管理') {
+                statusFilterHtml = `
+                    <div class="form-item">
+                        <span class="form-label">状态:</span>
+                        <select class="form-select">
+                            <option value="">全部</option>
+                            <option value="已发布">已发布</option>
+                            <option value="未发布">未发布</option>
+                            <option value="下架">下架</option>
+                        </select>
+                    </div>
+                `;
+            }
+
+            let addBtnHtml = '';
+            if (pageName === '班级管理') {
+                addBtnHtml = `<button class="btn btn-primary" onclick="renderClassDetail(document.getElementById('pageContent'), {}, 'add')"><i class="fa fa-plus"></i> 新增</button>`;
+            } else if (pageName === '新闻管理') {
+                addBtnHtml = `<button class="btn btn-primary" onclick="renderNewsDetail(document.getElementById('pageContent'), {}, 'add')"><i class="fa fa-plus"></i> 新增</button>`;
+            } else if (pageName === '课程管理') {
+                addBtnHtml = `<button class="btn btn-primary" onclick="renderCourseDetail(document.getElementById('pageContent'), {}, 'add')"><i class="fa fa-plus"></i> 新增</button>`;
+            } else {
+                addBtnHtml = `<button class="btn btn-primary"><i class="fa fa-plus"></i> 新增</button>`;
+            }
+
+            const html = `
+                <div class="search-bar">
+                    ${filterHtml}
+                    ${statusFilterHtml}
+                    <div class="form-item">
+                        <span class="form-label">关键词:</span>
+                        <input type="text" class="form-input" placeholder="请输入搜索关键词">
+                    </div>
+                    <div class="form-item">
+                        <button class="btn btn-primary" style="margin-right: 10px;"><i class="fa fa-search"></i> 查询</button>
+                        <button class="btn btn-default"><i class="fa fa-refresh"></i> 重置</button>
+                    </div>
+                    <div class="form-item" style="margin-left: auto;">
+                        ${addBtnHtml}
+                    </div>
+                </div>
+
+                <div class="table-responsive" style="overflow: auto; max-height: 600px;">
+                    <table class="data-table" style="min-width: 100%; white-space: nowrap;">
+                        <thead>
+                            <tr>
+                                <th>序号</th>
+                                ${thHtml}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${trHtml}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div style="margin-top: 20px; text-align: right; color: #666;">
+                    共 ${mockData.length} 条记录，第 1/1 页
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        // 筛选标签点击处理
+        function selectFilter(el) {
+            const siblings = el.parentElement.children;
+            for (let i = 0; i < siblings.length; i++) {
+                siblings[i].classList.remove('active');
+                siblings[i].style.background = 'transparent';
+                siblings[i].style.color = '#6b7280';
+            }
+            el.classList.add('active');
+            el.style.background = 'var(--primary-color)';
+            el.style.color = 'white';
+        }
+
+        // 获取页面对应的列定义
+        function getColumnsForPage(name) {
+            const map = {
+                "信息管理": ["标题", "分类", "发布人", "发布时间", "状态"],
+                "新闻管理": ["标题", "分类", "发布人", "发布时间", "状态"],
+                "课程管理": ["课程名称", "讲师", "类型", "学时", "状态"],
+                "专栏管理": ["专栏名称", "包含课程数", "创建人", "创建时间", "状态"],
+                "班级管理": ["班级名称", "开始日期", "结束日期", "状态", "类别", "班主任"],
+                "班级创建": ["班级名称", "班主任", "人数", "开始时间", "结束时间"],
+                "线上班管理": ["班级名称", "课程数", "学员数", "进度", "状态"],
+                "线下班管理": ["班级名称", "地点", "学员数", "状态"],
+                "中央社院线下班": ["班级名称", "地点", "学员数", "状态"],
+                "地方社院线下班": ["班级名称", "地点", "学员数", "状态"],
+                "班级排课": ["课程名称", "授课老师", "上课时间", "地点", "形式"],
+                "班级课表": ["日期", "时间段", "课程", "老师", "地点"],
+                "学员管理": ["姓名", "学号", "单位", "手机号", "状态"],
+                "通知管理": ["标题", "接收人", "发送时间", "类型", "状态"],
+                "考勤管理": ["学员姓名", "签到时间", "状态", "备注"],
+                "作业管理": ["作业标题", "截止时间", "提交人数", "批改状态"],
+                "评价管理": ["评价对象", "评价人", "评分", "评价内容", "时间"],
+                "证书管理": ["证书名称", "获得者", "颁发时间", "编号"],
+                "线下班统计": ["统计项", "数量", "环比", "同比"],
+                "平台学员管理": ["姓名", "账号", "注册时间", "最后登录", "状态"],
+                "注册用户管理": ["UUID", "昵称", "注册来源", "注册时间", "状态"],
+                "分平台管理": ["平台名称", "管理员", "用户数", "创建时间", "状态"],
+                "考试管理": ["考试名称", "试卷", "开始时间", "时长", "状态"],
+                "问卷管理": ["问卷标题", "回收份数", "截止时间", "状态"],
+                "直播管理": ["直播主题", "主讲人", "开始时间", "观看人数", "状态"],
+                "角色权限管理": ["角色名称", "权限范围", "描述", "用户数"],
+                "系统管理": ["配置项", "键值", "说明", "修改时间"],
+                "课程申报管理": ["课程名称", "申报单位", "申报人", "申报时间", "状态"],
+                "基地申报管理": ["基地名称", "类型", "地址", "申报时间", "状态"],
+                "师资申报管理": ["教师姓名", "职称", "单位", "申报时间", "状态"],
+                "资源审核": ["资源名称", "类型", "提交人", "提交时间", "审核状态"],
+                "组织用户管理": ["组织名称", "管理员", "层级", "用户数", "状态"],
+                "共建共享资源中心": ["资源名称", "来源", "类型", "共享时间", "浏览量"],
+                "数据看板": ["指标", "数值", "同比", "环比", "更新时间"]
+            };
+            return map[name] || ["名称", "描述", "创建时间", "状态"];
+        }
+
+        // 生成模拟数据
+        function generateMockData(columns, count, pageName) {
+            const data = [];
+            const classTypes = ["线上班", "线下班", "混合班"];
+            const classStatus = ["进行中", "未开始", "已结束"];
+            const newsTypes = ["公司新闻", "行业动态", "通知公告"];
+            const newsStatus = ["已发布", "草稿", "下架"];
+            const courseTypes = ["视频课程", "音频课程", "图文课程"];
+            const courseStatus = ["已发布", "未发布", "下架"];
+            const teachers = ["张老师", "李老师", "王老师", "赵老师", "刘老师", "陈老师", "杨老师"];
+
+            for(let i=0; i<count; i++) {
+                const row = {};
+                columns.forEach(col => {
+                    if(col.includes('时间') || col.includes('日期')) row[col] = '2023-10-' + (20 + i);
+                    else if(col.includes('人数') || col.includes('数量') || col.includes('总分')) row[col] = Math.floor(Math.random() * 100);
+                    else if(col.includes('名称') || col.includes('标题')) row[col] = '示例' + col + (i+1);
+                    else if(pageName === '班级管理' && col === '类别') row[col] = classTypes[Math.floor(Math.random() * classTypes.length)];
+                    else if(pageName === '班级管理' && col === '状态') row[col] = classStatus[Math.floor(Math.random() * classStatus.length)];
+                    else if(pageName === '新闻管理' && col === '分类') row[col] = newsTypes[Math.floor(Math.random() * newsTypes.length)];
+                    else if(pageName === '新闻管理' && col === '状态') row[col] = newsStatus[Math.floor(Math.random() * newsStatus.length)];
+                    else if(pageName === '课程管理' && col === '类型') row[col] = courseTypes[Math.floor(Math.random() * courseTypes.length)];
+                    else if(pageName === '课程管理' && col === '状态') row[col] = courseStatus[Math.floor(Math.random() * courseStatus.length)];
+                    else if(col === '班主任' || col === '讲师' || col === '发布人') row[col] = teachers[i % teachers.length];
+                    else row[col] = '测试数据' + (i+1);
+                });
+                data.push(row);
+            }
+            return data;
+        }
+
+        // 渲染基地申报列表页(支持新增、变更、撤销)
+        function renderBaseListPage(container) {
+            const html = `
+                <div class="search-bar">
+                    <div class="form-item">
+                        <span class="form-label">基地名称:</span>
+                        <input type="text" class="form-input" placeholder="请输入基地名称">
+                    </div>
+                    <div class="form-item">
+                        <span class="form-label">基地类型:</span>
+                        <select class="form-select">
+                            <option value="">全部</option>
+                            <option value="1">红色教育基地</option>
+                            <option value="2">廉政教育基地</option>
+                        </select>
+                    </div>
+                    <div class="form-item">
+                        <span class="form-label">审核状态:</span>
+                        <select class="form-select">
+                            <option value="">全部</option>
+                            <option value="1">待审核</option>
+                            <option value="2">已通过</option>
+                        </select>
+                    </div>
+                    <div class="form-item">
+                        <button class="btn btn-primary" style="margin-right: 10px;"><i class="fa fa-search"></i> 查询</button>
+                        <button class="btn btn-default"><i class="fa fa-refresh"></i> 重置</button>
+                    </div>
+                    <div class="form-item" style="margin-left: auto;">
+                        <button class="btn btn-primary" onclick="renderBaseEditPage()"><i class="fa fa-plus"></i> 新增申报</button>
+                    </div>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>基地名称</th>
+                            <th>基地类型</th>
+                            <th>所属区域</th>
+                            <th>操作类型</th>
+                            <th>申报时间</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>市级党群服务中心</td>
+                            <td>党建示范基地</td>
+                            <td>市中心区</td>
+                            <td><span class="status-tag" style="background:#e6fffb;color:#13c2c2;border-color:#87e8de">新增</span></td>
+                            <td>2023-10-25</td>
+                            <td><span class="status-tag status-success">已通过</span></td>
+                            <td>
+                                <span class="action-btn" onclick="renderBaseEditPage('change')"><i class="fa fa-refresh"></i> 变更</span>
+                                <span class="action-btn"><i class="fa fa-eye"></i> 查看</span>
+                                <span class="action-btn" style="color: #c3181f;" onclick="if(confirm('确认撤销该基地?'))alert('撤销成功')"><i class="fa fa-close"></i> 撤销</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>革命烈士纪念馆</td>
+                            <td>红色教育基地</td>
+                            <td>城北区</td>
+                            <td><span class="status-tag" style="background:#e6fffb;color:#13c2c2;border-color:#87e8de">新增</span></td>
+                            <td>2023-10-24</td>
+                            <td><span class="status-tag status-pending">待审核</span></td>
+                            <td>
+                                <span class="action-btn" onclick="renderBaseEditPage('edit')"><i class="fa fa-edit"></i> 编辑</span>
+                                <span class="action-btn"><i class="fa fa-eye"></i> 查看</span>
+                                <span class="action-btn" style="color: #c3181f;"><i class="fa fa-trash"></i> 删除</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>非公企业党建馆</td>
+                            <td>企业党建</td>
+                            <td>高新区</td>
+                            <td><span class="status-tag" style="background:#fff7e6;color:#fa8c16;border-color:#ffd591">变更</span></td>
+                            <td>2023-10-22</td>
+                            <td><span class="status-tag status-success">已通过</span></td>
+                            <td>
+                                <span class="action-btn" onclick="renderBaseEditPage('change')"><i class="fa fa-refresh"></i> 变更</span>
+                                <span class="action-btn"><i class="fa fa-eye"></i> 查看</span>
+                                <span class="action-btn" style="color: #c3181f;" onclick="if(confirm('确认撤销该基地?'))alert('撤销成功')"><i class="fa fa-close"></i> 撤销</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div style="margin-top: 20px; text-align: right; color: #666;">
+                    共 3 条记录，第 1/1 页
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        // 渲染基地申报编辑页 (参考图片2)
+        function renderBaseEditPage() {
+            const contentEl = document.getElementById('pageContent');
+            const breadcrumbEl = document.getElementById('breadcrumb');
+            breadcrumbEl.textContent += " / 新增申报";
+
+            const html = `
+                <div class="edit-form">
+                    <div class="edit-form-row">
+                        <div class="edit-label"><span style="color:red">*</span> 基地名称:</div>
+                        <div class="edit-input-wrapper">
+                            <input type="text" class="edit-input" placeholder="请输入基地名称">
+                        </div>
+                    </div>
+                    <div class="edit-form-row">
+                        <div class="edit-label"><span style="color:red">*</span> 基地类型:</div>
+                        <div class="edit-input-wrapper">
+                            <select class="edit-input">
+                                <option value="">请选择基地类型</option>
+                                <option value="1">红色教育基地</option>
+                                <option value="2">党建示范基地</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="edit-form-row">
+                        <div class="edit-label">详细地址:</div>
+                        <div class="edit-input-wrapper">
+                            <input type="text" class="edit-input" placeholder="请输入详细地址">
+                        </div>
+                    </div>
+                    <div class="edit-form-row">
+                        <div class="edit-label">基地封面:</div>
+                        <div class="edit-input-wrapper">
+                            <div class="upload-box">
+                                <i class="fa fa-plus" style="font-size: 24px; margin-bottom: 8px;"></i>
+                                <span>上传图片</span>
+                            </div>
+                            <div style="font-size: 12px; color: #999; margin-top: 8px;">支持jpg/png格式，大小不超过2M</div>
+                        </div>
+                    </div>
+                    <div class="edit-form-row">
+                        <div class="edit-label">基地简介:</div>
+                        <div class="edit-input-wrapper">
+                            <textarea class="edit-textarea" placeholder="请输入基地简介..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button class="btn btn-primary" onclick="alert('保存成功！'); renderBaseListPage(document.getElementById('pageContent'));">提交申报</button>
+                        <button class="btn btn-default" onclick="renderBaseListPage(document.getElementById('pageContent'))">返回列表</button>
+                    </div>
+                </div>
+            `;
+            contentEl.innerHTML = html;
+        }
+
+        // 渲染班级排课页面(可调用安排直播、考试、问卷、线上课程等)
+        function renderSchedulePage(container) {
+            const html = `
+                <div style="display: flex; gap: 20px; height: 100%;">
+                    <div style="flex: 1; border: 1px solid #e8e8e8; border-radius: 6px; padding: 20px;">
+                        <h3 style="margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--primary-color);">班级列表</h3>
+                        <div style="margin-bottom: 15px; padding: 10px; background: #f5f7fa; border-radius: 4px; cursor: pointer;" onclick="alert('已选择:统战干部培训班')">
+                            <div style="font-weight: 500; margin-bottom: 5px;">统战干部培训班</div>
+                            <div style="font-size: 14px; color: #666;">2023-10-01 ~ 2023-12-31</div>
+                        </div>
+                        <div style="margin-bottom: 15px; padding: 10px; background: #fff; border: 1px solid #e8e8e8; border-radius: 4px; cursor: pointer;">
+                            <div style="font-weight: 500; margin-bottom: 5px;">党外人士研修班</div>
+                            <div style="font-size: 14px; color: #666;">2023-09-15 ~ 2023-11-30</div>
+                        </div>
+                    </div>
+                    <div style="flex: 3; border: 1px solid #e8e8e8; border-radius: 6px; padding: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3>课程表管理</h3>
+                            <div>
+                                <button class="btn btn-primary" onclick="showScheduleModal('直播')"><i class="fa fa-video-camera"></i> 安排直播</button>
+                                <button class="btn btn-primary" onclick="showScheduleModal('考试')" style="margin-left: 10px;"><i class="fa fa-file-text-o"></i> 安排考试</button>
+                                <button class="btn btn-primary" onclick="showScheduleModal('问卷')" style="margin-left: 10px;"><i class="fa fa-question-circle"></i> 安排问卷</button>
+                                <button class="btn btn-primary" onclick="showScheduleModal('课程')" style="margin-left: 10px;"><i class="fa fa-book"></i> 安排课程</button>
+                            </div>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>日期</th>
+                                    <th>时间</th>
+                                    <th>内容类型</th>
+                                    <th>内容名称</th>
+                                    <th>教师/主讲人</th>
+                                    <th>地点</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2023-10-25</td>
+                                    <td>09:00-11:00</td>
+                                    <td><span class="status-tag" style="background:#fff7e6;color:#fa8c16;border-color:#ffd591">线上课程</span></td>
+                                    <td>统战理论基础</td>
+                                    <td>张教授</td>
+                                    <td>线上学习</td>
+                                    <td>
+                                        <span class="action-btn"><i class="fa fa-edit"></i> 编辑</span>
+                                        <span class="action-btn" style="color: #c3181f;"><i class="fa fa-trash"></i> 删除</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2023-10-25</td>
+                                    <td>14:00-16:00</td>
+                                    <td><span class="status-tag" style="background:#e6f7ff;color:#1890ff;border-color:#91d5ff">直播</span></td>
+                                    <td>政策解读专题讲座</td>
+                                    <td>李主任</td>
+                                    <td>直播间A</td>
+                                    <td>
+                                        <span class="action-btn"><i class="fa fa-edit"></i> 编辑</span>
+                                        <span class="action-btn" style="color: #c3181f;"><i class="fa fa-trash"></i> 删除</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2023-10-26</td>
+                                    <td>09:00-10:00</td>
+                                    <td><span class="status-tag" style="background:#f6ffed;color:#52c41a;border-color:#b7eb8f">考试</span></td>
+                                    <td>阶段性测评</td>
+                                    <td>系统自动</td>
+                                    <td>在线考试</td>
+                                    <td>
+                                        <span class="action-btn"><i class="fa fa-edit"></i> 编辑</span>
+                                        <span class="action-btn" style="color: #c3181f;"><i class="fa fa-trash"></i> 删除</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2023-10-26</td>
+                                    <td>14:00-14:30</td>
+                                    <td><span class="status-tag" style="background:#fff0f6;color:#eb2f96;border-color:#ffadd2">问卷</span></td>
+                                    <td>学习满意度调查</td>
+                                    <td>-</td>
+                                    <td>在线填写</td>
+                                    <td>
+                                        <span class="action-btn"><i class="fa fa-edit"></i> 编辑</span>
+                                        <span class="action-btn" style="color: #c3181f;"><i class="fa fa-trash"></i> 删除</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        // 渲染UUID用户管理页面
+        function renderUUIDUserPage(container) {
+            const html = `
+                <div class="search-bar">
+                    <div class="form-item">
+                        <span class="form-label">UUID:</span>
+                        <input type="text" class="form-input" placeholder="请输入用户UUID">
+                    </div>
+                    <div class="form-item">
+                        <span class="form-label">昵称/姓名:</span>
+                        <input type="text" class="form-input" placeholder="请输入昵称或姓名">
+                    </div>
+                    <div class="form-item">
+                        <span class="form-label">注册来源:</span>
+                        <select class="form-select">
+                            <option value="">全部</option>
+                            <option value="1">平台</option>
+                            <option value="2">第三方登录</option>
+                        </select>
+                    </div>
+                    <div class="form-item">
+                        <button class="btn btn-primary" style="margin-right: 10px;"><i class="fa fa-search"></i> 查询</button>
+                        <button class="btn btn-default"><i class="fa fa-refresh"></i> 重置</button>
+                    </div>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>UUID</th>
+                            <th>昵称</th>
+                            <th>姓名</th>
+                            <th>手机号</th>
+                            <th>注册来源</th>
+                            <th>注册时间</th>
+                            <th>最后登录</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td><code style="font-size: 12px;">a3b5c7d9-1234-5678</code></td>
+                            <td>张三</td>
+                            <td>张三</td>
+                            <td>138****1234</td>
+                            <td>平台</td>
+                            <td>2023-08-15</td>
+                            <td>2023-10-25 10:30</td>
+                            <td><span class="status-tag status-success">正常</span></td>
+                            <td>
+                                <span class="action-btn"><i class="fa fa-edit"></i> 编辑</span>
+                                <span class="action-btn"><i class="fa fa-key"></i> 重置密码</span>
+                                <span class="action-btn" style="color: #faad14;"><i class="fa fa-lock"></i> 冻结</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td><code style="font-size: 12px;">f8e6d4c2-9876-5432</code></td>
+                            <td>李四</td>
+                            <td>李四</td>
+                            <td>139****5678</td>
+                            <td>平台</td>
+                            <td>2023-09-20</td>
+                            <td>2023-10-24 15:20</td>
+                            <td><span class="status-tag status-success">正常</span></td>
+                            <td>
+                                <span class="action-btn"><i class="fa fa-edit"></i> 编辑</span>
+                                <span class="action-btn"><i class="fa fa-key"></i> 重置密码</span>
+                                <span class="action-btn" style="color: #faad14;"><i class="fa fa-lock"></i> 冻结</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td><code style="font-size: 12px;">1a2b3c4d-5678-9012</code></td>
+                            <td>王五</td>
+                            <td>王五</td>
+                            <td>137****9012</td>
+                            <td>第三方登录</td>
+                            <td>2023-10-01</td>
+                            <td>2023-10-10 09:15</td>
+                            <td><span class="status-tag" style="background:#fff7e6;color:#fa8c16;border-color:#ffd591">已冻结</span></td>
+                            <td>
+                                <span class="action-btn"><i class="fa fa-edit"></i> 编辑</span>
+                                <span class="action-btn"><i class="fa fa-key"></i> 重置密码</span>
+                                <span class="action-btn" style="color: #52c41a;"><i class="fa fa-unlock"></i> 解冻</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div style="margin-top: 20px; text-align: right; color: #666;">
+                    共 3 条记录,第 1/1 页
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        // 渲染课程申报管理页面(标准表格录入)
+        function renderCourseDeclarePage(container) {
+            const html = `
+                <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <button class="btn btn-primary" onclick="showCourseImportModal()"><i class="fa fa-upload"></i> 批量导入</button>
+                        <button class="btn btn-default" style="margin-left: 10px;"><i class="fa fa-download"></i> 下载模板</button>
+                    </div>
+                    <button class="btn btn-primary" onclick="showCourseAddForm()"><i class="fa fa-plus"></i> 单个申报</button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>课程名称</th>
+                            <th>课程类型</th>
+                            <th>学时</th>
+                            <th>主讲教师</th>
+                            <th>课件附件</th>
+                            <th>申报单位</th>
+                            <th>申报人</th>
+                            <th>申报时间</th>
+                            <th>审核状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>新时代统战工作理论</td>
+                            <td>理论课程</td>
+                            <td>4</td>
+                            <td>刘教授</td>
+                            <td><i class="fa fa-file-pdf-o" style="color: #c3181f;"></i> 课件.pdf (3)</td>
+                            <td>省社会主义学院</td>
+                            <td>张主任</td>
+                            <td>2023-10-20</td>
+                            <td><span class="status-tag status-pending">待审核</span></td>
+                            <td>
+                                <span class="action-btn"><i class="fa fa-edit"></i> 编辑</span>
+                                <span class="action-btn"><i class="fa fa-eye"></i> 查看</span>
+                                <span class="action-btn" style="color: #c3181f;"><i class="fa fa-trash"></i> 删除</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>民主党派历史与发展</td>
+                            <td>党史课程</td>
+                            <td>3</td>
+                            <td>陈教授</td>
+                            <td><i class="fa fa-file-powerpoint-o" style="color: #ff7a45;"></i> 课件.pptx (2)</td>
+                            <td>市统战部</td>
+                            <td>李处长</td>
+                            <td>2023-10-18</td>
+                            <td><span class="status-tag status-success">已通过</span></td>
+                            <td>
+                                <span class="action-btn"><i class="fa fa-eye"></i> 查看</span>
+                                <span class="action-btn"><i class="fa fa-share"></i> 共享</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>宗教政策法规解读</td>
+                            <td>政策法规</td>
+                            <td>2</td>
+                            <td>王主任</td>
+                            <td><i class="fa fa-file-video-o" style="color: #1890ff;"></i> 视频.mp4 (1)</td>
+                            <td>区统战部</td>
+                            <td>赵科长</td>
+                            <td>2023-10-15</td>
+                            <td><span class="status-tag" style="background:#fff1f0;color:#c3181f;border-color:#ffa39e">未通过</span></td>
+                            <td>
+                                <span class="action-btn"><i class="fa fa-edit"></i> 修改</span>
+                                <span class="action-btn"><i class="fa fa-eye"></i> 查看原因</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div style="margin-top: 20px; text-align: right; color: #666;">
+                    共 3 条记录,第 1/1 页
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        // 渲染组织用户管理页面(统一管理社院和统战系统)
+        function renderOrgUserPage(container, pageName) {
+            const html = `
+                <div class="search-bar">
+                    <div class="form-item">
+                        <span class="form-label">系统类型:</span>
+                        <select class="form-select">
+                            <option value="">全部</option>
+                            <option value="sheyuan">社院系统</option>
+                            <option value="tongzhan">统战系统</option>
+                        </select>
+                    </div>
+                    <div class="form-item">
+                        <span class="form-label">组织层级:</span>
+                        <select class="form-select">
+                            <option value="">全部</option>
+                            <option value="central">中央级</option>
+                            <option value="province">省级</option>
+                            <option value="city">地市级</option>
+                        </select>
+                    </div>
+                    <div class="form-item">
+                        <span class="form-label">组织名称:</span>
+                        <input type="text" class="form-input" placeholder="请输入组织名称">
+                    </div>
+                    <div class="form-item">
+                        <span class="form-label">状态:</span>
+                        <select class="form-select">
+                            <option value="">全部</option>
+                            <option value="1">正常</option>
+                            <option value="0">停用</option>
+                        </select>
+                    </div>
+                    <div class="form-item">
+                        <button class="btn btn-primary" style="margin-right: 10px;"><i class="fa fa-search"></i> 查询</button>
+                        <button class="btn btn-default"><i class="fa fa-refresh"></i> 重置</button>
+                    </div>
+                </div>
+                <div style="margin-bottom: 15px; padding: 12px 15px; background: #e6f7ff; border: 1px solid #91d5ff; border-radius: 4px; color: #0050b3;">
+                    <i class="fa fa-info-circle"></i> 统一管理社院系统和统战系统的组织用户数据,省级管理员可查看全省数据,中央管理员可查看全国数据
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>组织名称</th>
+                            <th>系统类型</th>
+                            <th>组织层级</th>
+                            <th>管理员姓名</th>
+                            <th>管理员账号</th>
+                            <th>用户数</th>
+                            <th>创建时间</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    <tbody>
+                        <tr style="background: #fff7e6;">
+                            <td>1</td>
+                            <td><i class="fa fa-star" style="color: #faad14;"></i> 中央社会主义学院</td>
+                            <td><span class="status-tag" style="background:#f0f5ff;color:#2f54eb;border-color:#adc6ff">社院系统</span></td>
+                            <td><span class="status-tag" style="background:#fff1f0;color:#c3181f;border-color:#ffa39e">中央级</span></td>
+                            <td>系统管理员</td>
+                            <td>admin</td>
+                            <td>1256</td>
+                            <td>2023-01-01</td>
+                            <td><span class="status-tag status-success">正常</span></td>
+                            <td>
+                                <span class="action-btn"><i class="fa fa-eye"></i> 查看全国</span>
+                            </td>
+                        </tr>
+                        <tr style="background: #fff7e6;">
+                            <td>2</td>
+                            <td><i class="fa fa-star" style="color: #faad14;"></i> 中央统战部</td>
+                            <td><span class="status-tag" style="background:#fff0f6;color:#c41d7f;border-color:#ffadd2">统战系统</span></td>
+                            <td><span class="status-tag" style="background:#fff1f0;color:#c3181f;border-color:#ffa39e">中央级</span></td>
+                            <td>系统管理员</td>
+                            <td>tz_admin</td>
+                            <td>1089</td>
+                            <td>2023-01-01</td>
+                            <td><span class="status-tag status-success">正常</span></td>
+                            <td>
+                                <span class="action-btn"><i class="fa fa-eye"></i> 查看全国</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>广东省社会主义学院</td>
+                            <td><span class="status-tag" style="background:#f0f5ff;color:#2f54eb;border-color:#adc6ff">社院系统</span></td>
+                            <td><span class="status-tag" style="background:#fff7e6;color:#fa8c16;border-color:#ffd591">省级</span></td>
+                            <td>王主任</td>
+                            <td>gd_admin</td>
+                            <td>186</td>
+                            <td>2023-02-15</td>
+                            <td><span class="status-tag status-success">正常</span></td>
+                            <td>
+                                <span class="action-btn"><i class="fa fa-edit"></i> 编辑</span>
+                                <span class="action-btn"><i class="fa fa-eye"></i> 查看全省</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>广东省委统战部</td>
+                            <td><span class="status-tag" style="background:#fff0f6;color:#c41d7f;border-color:#ffadd2">统战系统</span></td>
+                            <td><span class="status-tag" style="background:#fff7e6;color:#fa8c16;border-color:#ffd591">省级</span></td>
+                            <td>李处长</td>
+                            <td>gd_tz_admin</td>
+                            <td>142</td>
+                            <td>2023-02-15</td>
+                            <td><span class="status-tag status-success">正常</span></td>
+                            <td>
+                                <span class="action-btn"><i class="fa fa-edit"></i> 编辑</span>
+                                <span class="action-btn"><i class="fa fa-eye"></i> 查看全省</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>广州市社会主义学院</td>
+                            <td><span class="status-tag" style="background:#f0f5ff;color:#2f54eb;border-color:#adc6ff">社院系统</span></td>
+                            <td><span class="status-tag" style="background:#e6fffb;color:#13c2c2;border-color:#87e8de">地市级</span></td>
+                            <td>张科长</td>
+                            <td>gz_admin</td>
+                            <td>45</td>
+                            <td>2023-03-20</td>
+                            <td><span class="status-tag status-success">正常</span></td>
+                            <td>
+                                <span class="action-btn"><i class="fa fa-edit"></i> 编辑</span>
+                                <span class="action-btn"><i class="fa fa-users"></i> 用户管理</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>广州市委统战部</td>
+                            <td><span class="status-tag" style="background:#fff0f6;color:#c41d7f;border-color:#ffadd2">统战系统</span></td>
+                            <td><span class="status-tag" style="background:#e6fffb;color:#13c2c2;border-color:#87e8de">地市级</span></td>
+                            <td>赵主任</td>
+                            <td>gz_tz_admin</td>
+                            <td>38</td>
+                            <td>2023-03-20</td>
+                            <td><span class="status-tag status-success">正常</span></td>
+                            <td>
+                                <span class="action-btn"><i class="fa fa-edit"></i> 编辑</span>
+                                <span class="action-btn"><i class="fa fa-users"></i> 用户管理</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div style="margin-top: 20px; text-align: right; color: #666;">
+                    共 6 条记录,第 1/1 页
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        // 渲染共建共享资源中心(仅查看)
+        function renderResourceCenterPage(container) {
+            const html = `
+                <div style="margin-bottom: 15px; padding: 12px 15px; background: #f6ffed; border: 1px solid #b7eb8f; border-radius: 4px; color: #389e0d;">
+                    <i class="fa fa-info-circle"></i> 本页面仅供查询和浏览全国共建共享资源,不支持编辑和删除操作
+                </div>
+                <div class="search-bar">
+                    <div class="form-item">
+                        <span class="form-label">资源类型:</span>
+                        <select class="form-select">
+                            <option value="">全部</option>
+                            <option value="course">课程资源</option>
+                            <option value="base">基地资源</option>
+                            <option value="teacher">师资资源</option>
+                        </select>
+                    </div>
+                    <div class="form-item">
+                        <span class="form-label">来源地区:</span>
+                        <select class="form-select">
+                            <option value="">全部</option>
+                            <option value="central">中央</option>
+                            <option value="province">各省</option>
+                        </select>
+                    </div>
+                    <div class="form-item">
+                        <span class="form-label">关键词:</span>
+                        <input type="text" class="form-input" placeholder="搜索资源名称">
+                    </div>
+                    <div class="form-item">
+                        <button class="btn btn-primary"><i class="fa fa-search"></i> 查询</button>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                    <div style="border: 1px solid #e8e8e8; border-radius: 8px; padding: 20px; cursor: pointer; transition: all 0.3s;" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'" onmouseout="this.style.boxShadow='none'">
+                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                            <div style="width: 50px; height: 50px; background: #e6f7ff; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 15px;">
+                                <i class="fa fa-book" style="font-size: 24px; color: #1890ff;"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight: 600; font-size: 16px; margin-bottom: 5px;">统战理论精品课</div>
+                                <div style="font-size: 12px; color: #999;">课程资源</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 14px; color: #666; margin-bottom: 10px; line-height: 1.6;">系统讲解新时代统战工作的理论基础和实践要求...</div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f0f0f0;">
+                            <span style="font-size: 12px; color: #999;"><i class="fa fa-map-marker"></i> 中央社院</span>
+                            <span style="font-size: 12px; color: #999;"><i class="fa fa-eye"></i> 2,345</span>
+                        </div>
+                    </div>
+                    <div style="border: 1px solid #e8e8e8; border-radius: 8px; padding: 20px; cursor: pointer; transition: all 0.3s;" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'" onmouseout="this.style.boxShadow='none'">
+                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                            <div style="width: 50px; height: 50px; background: #f6ffed; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 15px;">
+                                <i class="fa fa-building-o" style="font-size: 24px; color: #52c41a;"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight: 600; font-size: 16px; margin-bottom: 5px;">红色教育基地</div>
+                                <div style="font-size: 12px; color: #999;">基地资源</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 14px; color: #666; margin-bottom: 10px; line-height: 1.6;">革命历史纪念馆,提供现场教学和体验式培训...</div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f0f0f0;">
+                            <span style="font-size: 12px; color: #999;"><i class="fa fa-map-marker"></i> 广东省</span>
+                            <span style="font-size: 12px; color: #999;"><i class="fa fa-eye"></i> 1,876</span>
+                        </div>
+                    </div>
+                    <div style="border: 1px solid #e8e8e8; border-radius: 8px; padding: 20px; cursor: pointer; transition: all 0.3s;" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'" onmouseout="this.style.boxShadow='none'">
+                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                            <div style="width: 50px; height: 50px; background: #fff7e6; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 15px;">
+                                <i class="fa fa-user" style="font-size: 24px; color: #fa8c16;"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight: 600; font-size: 16px; margin-bottom: 5px;">资深统战专家</div>
+                                <div style="font-size: 12px; color: #999;">师资资源</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 14px; color: #666; margin-bottom: 10px; line-height: 1.6;">30年统战工作经验,擅长政策解读和案例分析...</div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f0f0f0;">
+                            <span style="font-size: 12px; color: #999;"><i class="fa fa-map-marker"></i> 北京市</span>
+                            <span style="font-size: 12px; color: #999;"><i class="fa fa-star"></i> 5.0</span>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 20px; text-align: right; color: #666;">
+                    共 156 条资源,第 1/6 页
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        // 渲染数据看板(全国共建共享统计)
+        function renderDataBoardPage(container) {
+            const html = `
+                <div style="margin-bottom: 20px;">
+                    <div style="display: flex; gap: 20px; margin-bottom: 20px;">
+                        <div style="flex: 1; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; padding: 24px; color: white;">
+                            <div style="font-size: 14px; opacity: 0.9; margin-bottom: 10px;">共享课程总数</div>
+                            <div style="font-size: 36px; font-weight: bold;">1,256</div>
+                            <div style="font-size: 12px; opacity: 0.8; margin-top: 10px;"><i class="fa fa-arrow-up"></i> 本月新增 45</div>
+                        </div>
+                        <div style="flex: 1; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 8px; padding: 24px; color: white;">
+                            <div style="font-size: 14px; opacity: 0.9; margin-bottom: 10px;">共享基地总数</div>
+                            <div style="font-size: 36px; font-weight: bold;">328</div>
+                            <div style="font-size: 12px; opacity: 0.8; margin-top: 10px;"><i class="fa fa-arrow-up"></i> 本月新增 12</div>
+                        </div>
+                        <div style="flex: 1; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); border-radius: 8px; padding: 24px; color: white;">
+                            <div style="font-size: 14px; opacity: 0.9; margin-bottom: 10px;">共享师资总数</div>
+                            <div style="font-size: 36px, font-weight: bold;">892</div>
+                            <div style="font-size: 12px; opacity: 0.8; margin-top: 10px;"><i class="fa fa-arrow-up"></i> 本月新增 28</div>
+                        </div>
+                        <div style="flex: 1; background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); border-radius: 8px; padding: 24px; color: white;">
+                            <div style="font-size: 14px; opacity: 0.9; margin-bottom: 10px;">参与单位总数</div>
+                            <div style="font-size: 36px; font-weight: bold;">156</div>
+                            <div style="font-size: 12px; opacity: 0.8; margin-top: 10px;"><i class="fa fa-arrow-up"></i> 覆盖全国各省市</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <div class="chart-section">
+                        <div class="chart-title">资源共享趋势(近12个月)</div>
+                        <div class="chart-placeholder">
+                            <div style="text-align: center;">
+                                <i class="fa fa-line-chart" style="font-size: 64px; color: #e8e8e8; margin-bottom: 16px;"></i>
+                                <p>资源共享数量月度趋势图</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-section">
+                        <div class="chart-title">资源类型分布</div>
+                        <div class="chart-placeholder">
+                            <div style="text-align: center;">
+                                <i class="fa fa-pie-chart" style="font-size: 64px; color: #e8e8e8; margin-bottom: 16px;"></i>
+                                <p>课程/基地/师资占比</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="chart-section">
+                        <div class="chart-title">省份资源贡献排行TOP10</div>
+                        <div style="padding: 20px;">
+                            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f0f0f0;">
+                                <span><span style="display: inline-block; width: 20px; height: 20px; background: #c3181f; color: white; text-align: center; line-height: 20px; border-radius: 4px; margin-right: 10px;">1</span>广东省</span>
+                                <span style="font-weight: bold; color: #1890ff;">186</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f0f0f0;">
+                                <span><span style="display: inline-block; width: 20px; height: 20px; background: #fa8c16; color: white; text-align: center; line-height: 20px; border-radius: 4px; margin-right: 10px;">2</span>江苏省</span>
+                                <span style="font-weight: bold; color: #1890ff;">152</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f0f0f0;">
+                                <span><span style="display: inline-block; width: 20px; height: 20px; background: #faad14; color: white; text-align: center; line-height: 20px; border-radius: 4px; margin-right: 10px;">3</span>浙江省</span>
+                                <span style="font-weight: bold; color: #1890ff;">138</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f0f0f0;">
+                                <span><span style="display: inline-block; width: 20px; height: 20px; background: #52c41a; color: white; text-align: center; line-height: 20px; border-radius: 4px; margin-right: 10px;">4</span>山东省</span>
+                                <span style="color: #666;">125</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 10px 0;">
+                                <span><span style="display: inline-block; width: 20px; height: 20px; background: #1890ff; color: white; text-align: center; line-height: 20px; border-radius: 4px; margin-right: 10px;">5</span>四川省</span>
+                                <span style="color: #666;">118</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-section">
+                        <div class="chart-title">资源使用情况统计</div>
+                        <div style="padding: 20px;">
+                            <div style="margin-bottom: 20px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="color: #666;">课程浏览量</span>
+                                    <span style="font-weight: bold;">45,678次</span>
+                                </div>
+                                <div style="height: 8px; background: #f0f0f0; border-radius: 4px; overflow: hidden;">
+                                    <div style="width: 85%; height: 100%; background: #1890ff;"></div>
+                                </div>
+                            </div>
+                            <div style="margin-bottom: 20px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="color: #666;">基地预约量</span>
+                                    <span style="font-weight: bold;">12,345次</span>
+                                </div>
+                                <div style="height: 8px; background: #f0f0f0; border-radius: 4px; overflow: hidden;">
+                                    <div style="width: 65%; height: 100%; background: #52c41a;"></div>
+                                </div>
+                            </div>
+                            <div style="margin-bottom: 20px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="color: #666;">师资调用量</span>
+                                    <span style="font-weight: bold;">8,901次</span>
+                                </div>
+                                <div style="height: 8px; background: #f0f0f0; border-radius: 4px; overflow: hidden;">
+                                    <div style="width: 45%; height: 100%; background: #fa8c16;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        // 辅助函数:显示排课模态框
+        function showScheduleModal(type) {
+            alert(`打开${type}安排页面`);
+        }
+
+        // 辅助函数:显示课程导入模态框
+        function showCourseImportModal() {
+            alert('打开批量导入Excel表格页面');
+        }
+
+        // 辅助函数:显示课程添加表单
+        function showCourseAddForm() {
+            alert('打开单个课程申报表单页面');
+        }
+        
+        function resetHeight() {
+            // 获取实际内容高度，优先使用 main-container 的高度
+            const container = document.querySelector('.main-container') || document.body;
+            const height = container.scrollHeight;
+            
+            // 向父页面发送调整高度的消息
+            window.parent.postMessage({
+                type: 'resize',
+                height: height + 40 // 额外增加一点缓冲
+            }, '*');
+            console.log("已发送高度调整消息:", height);
+        }
+
+        // 使用 ResizeObserver 自动监听内容高度变化
+        const resizeObserver = new ResizeObserver(entries => {
+            // 避免过于频繁触发，使用 requestAnimationFrame
+            window.requestAnimationFrame(() => {
+                resetHeight();
+            });
+        });
+        
+        // 监听 main-container 高度变化
+        const container = document.querySelector('.main-container') || document.body;
+        resizeObserver.observe(container);
+
+        // 初始加载触发
+        window.addEventListener('load', resetHeight);
+
+        // 监听来自父页面的消息
+        window.addEventListener('message', function(event) {
+            if (event.data && event.data.type === 'requestHeight') {
+                resetHeight();
+            }
+        });
+    </script>
+</body>
+</html>

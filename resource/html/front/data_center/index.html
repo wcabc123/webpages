@@ -1,0 +1,778 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="data1" content="width=device-width, initial-scale=1.0">
+    <title>统战平台资源数据统计</title>
+    <!-- 引入Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- 引入字体图标 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", sans-serif;
+        }
+
+        /* 页面背景 */
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        /* 头部样式 */
+        header {
+            background-color: #165DFF;
+            color: white;
+            padding: 1rem 0;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 1.73rem;
+            font-weight: 600;
+        }
+
+        header p {
+            margin-top: 0.3rem;
+            font-size: 1.03rem;
+            opacity: 0.9;
+        }
+
+        /* 容器样式 */
+        .container {
+            width: 1200px;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+        }
+
+        /* 数据概览总览区 */
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.8rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .summary-item {
+            background-color: white;
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .summary-item h3 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 0.3rem;
+        }
+
+        .summary-item .num {
+            font-size: 1.53rem;
+            font-weight: 700;
+            color: #165DFF;
+        }
+
+        .summary-item .trend {
+            font-size: 0.93rem;
+            margin-top: 0.2rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .trend-up {
+            color: #36CFC9;
+        }
+
+        .trend-down {
+            color: #FF7D00;
+        }
+
+        /* 模块卡片样式 */
+        .module-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .module-row {
+            display: flex;
+            gap: 1rem;
+            width: 100%;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
+            padding: 1rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.8rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h2 {
+            font-size: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-header h2 i {
+            font-size: 1.23rem;
+            color: red;
+        }
+
+        .card-header .more {
+            font-size: 0.93rem;
+            color: #888;
+            cursor: pointer;
+        }
+
+        /* 数据概览样式 */
+        .data-overview {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .data-item {
+            flex: 1;
+            min-width: 100px;
+            text-align: center;
+            padding: 0.6rem;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .data-item h3 {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 0.3rem;
+        }
+
+        .data-item .num {
+            font-size: 1.43rem;
+            font-weight: 700;
+            color: #165DFF;
+        }
+
+        /* 图表容器样式 */
+        .chart-wrapper {
+            margin-bottom: 1.2rem;
+            height: 220px; /* 统一图表高度 */
+            flex-shrink: 0; /* 防止图表被压缩 */
+        }
+
+        .chart-title {
+            font-size: 18px;
+            color: #555;
+            margin-bottom: 0.6rem;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .chart-title .period {
+            font-size: 16px;
+            color: #888;
+            font-weight: normal;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.53rem;
+            }
+
+            .module-row {
+                flex-direction: column;
+            }
+
+            .chart-wrapper {
+                height: 200px;
+            }
+
+            .summary-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1199px) {
+            .module-row {
+                flex-wrap: wrap;
+            }
+            
+            .card {
+                flex: 1 1 calc(50% - 0.5rem);
+            }
+        }
+        
+        @media (min-width: 1200px) {
+            .module-row {
+                flex-wrap: nowrap;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 主要内容容器 -->
+    <div class="container">
+        <!-- 总览数据统计 -->
+        <div class="summary-stats">
+            <div class="summary-item">
+                <h3>课程资源总数</h3>
+                <div class="num">138</div>
+                <div class="trend trend-up"><i class="bi bi-arrow-up"></i> 较上月增长5.4%</div>
+            </div>
+            <div class="summary-item">
+                <h3>教学基地总数</h3>
+                <div class="num">98</div>
+                <div class="trend trend-up"><i class="bi bi-arrow-up"></i> 较上月增长3.2%</div>
+            </div>
+            <div class="summary-item">
+                <h3>师资总人数</h3>
+                <div class="num">158</div>
+                <div class="trend trend-up"><i class="bi bi-arrow-up"></i> 较上月增长2.6%</div>
+            </div>
+            <div class="summary-item">
+                <h3>总平台资源覆盖率</h3>
+                <div class="num">89.7%</div>
+                <div class="trend trend-down"><i class="bi bi-arrow-down"></i> 较上月下降0.3%</div>
+            </div>
+        </div>
+
+        <div class="module-container">
+            <div class="module-row">
+                <!-- 模块1：课程资源体系 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="bi bi-book-half"></i> 课程资源体系</h2>
+                        <span class="more">详情 <i class="bi bi-chevron-right"></i></span>
+                    </div>
+                    <!-- 数据概览 -->
+                    <div class="data-overview">
+                        <div class="data-item">
+                            <h3>总平台</h3>
+                            <div class="num">80</div>
+                        </div>
+                        <div class="data-item">
+                            <h3>分平台</h3>
+                            <div class="num">58</div>
+                        </div>
+                        <div class="data-item">
+                            <h3>增长率</h3>
+                            <div class="num">5.4%</div>
+                        </div>
+                    </div>
+                    <!-- 占比图表 -->
+                    <div class="chart-title">
+                        按类别占比
+                        <span class="period">近30天</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="courseChart"></canvas>
+                    </div>
+                    <!-- 数值对比图表 -->
+                    <div class="chart-title">
+                        类别数值对比
+                        <span class="period">总平台vs分平台</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="courseBarChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 模块2：教学基地体系 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="bi bi-geo-alt-fill"></i> 教学基地体系</h2>
+                        <span class="more">详情 <i class="bi bi-chevron-right"></i></span>
+                    </div>
+                    <!-- 数据概览 -->
+                    <div class="data-overview">
+                        <div class="data-item">
+                            <h3>总平台</h3>
+                            <div class="num">55</div>
+                        </div>
+                        <div class="data-item">
+                            <h3>分平台</h3>
+                            <div class="num">43</div>
+                        </div>
+                        <div class="data-item">
+                            <h3>增长率</h3>
+                            <div class="num">3.2%</div>
+                        </div>
+                    </div>
+                    <!-- 占比图表 -->
+                    <div class="chart-title">
+                        按类别占比
+                        <span class="period">近30天</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="baseChart"></canvas>
+                    </div>
+                    <!-- 数值对比图表 -->
+                    <div class="chart-title">
+                        类别数值对比
+                        <span class="period">总平台vs分平台</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="baseBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="module-row">
+                <!-- 模块3：师资信息体系 - 按类别统计 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="bi bi-people-fill"></i> 师资类别统计</h2>
+                        <span class="more">详情 <i class="bi bi-chevron-right"></i></span>
+                    </div>
+                    <!-- 数据概览 -->
+                    <div class="data-overview">
+                        <div class="data-item">
+                            <h3>总平台</h3>
+                            <div class="num">90</div>
+                        </div>
+                        <div class="data-item">
+                            <h3>分平台</h3>
+                            <div class="num">68</div>
+                        </div>
+                        <div class="data-item">
+                            <h3>增长率</h3>
+                            <div class="num">2.6%</div>
+                        </div>
+                    </div>
+                    <!-- 类别占比图表 -->
+                    <div class="chart-title">
+                        按类别占比
+                        <span class="period">近30天</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="teacherTypeChart"></canvas>
+                    </div>
+                    <!-- 类别数值对比图表 -->
+                    <div class="chart-title">
+                        类别数值对比
+                        <span class="period">总平台vs分平台</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="teacherTypeBarChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 模块4：师资信息体系 - 按职称和年龄 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="bi bi-person-check-fill"></i> 师资结构分析</h2>
+                        <span class="more">详情 <i class="bi bi-chevron-right"></i></span>
+                    </div>
+                    <!-- 数据概览 -->
+                    <div class="data-overview">
+                        <div class="data-item">
+                            <h3>高级职称</h3>
+                            <div class="num">43</div>
+                        </div>
+                        <div class="data-item">
+                            <h3>中青年教师</h3>
+                            <div class="num">105</div>
+                        </div>
+                        <div class="data-item">
+                            <h3>平均年龄</h3>
+                            <div class="num">42岁</div>
+                        </div>
+                    </div>
+                    <!-- 职称占比图表 -->
+                    <div class="chart-title">
+                        按职称占比
+                        <span class="period">近30天</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="teacherTitleChart"></canvas>
+                    </div>
+                    <!-- 年龄分布图表 -->
+                    <div class="chart-title">
+                        按年龄分布
+                        <span class="period">总平台vs分平台</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="teacherAgeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化图表通用配置
+        const chartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: { size: 16 },
+                        padding: 10,
+                        boxWidth: 12
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0,0,0,0.7)',
+                    padding: 8,
+                    titleFont: { size: 16 },
+                    bodyFont: { size: 15 }
+                }
+            }
+        };
+
+        // 1. 课程资源体系图表 - 占比
+        const courseCtx = document.getElementById('courseChart').getContext('2d');
+        new Chart(courseCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['理论类', '政策类', '实践类', '其他类'],
+                datasets: [
+                    {
+                        label: '总平台',
+                        data: [25, 30, 15, 10],
+                        backgroundColor: ['#165DFF', '#36CFC9', '#FFC53D', '#FF7D00'],
+                        borderWidth: 1
+                    },
+                    {
+                        label: '分平台',
+                        data: [18, 22, 10, 8],
+                        backgroundColor: ['#165DFF80', '#36CFC980', '#FFC53D80', '#FF7D0080'],
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                ...chartOptions,
+                cutout: '65%' // 更紧凑的环形图
+            }
+        });
+
+        // 课程资源条形图 - 数值对比
+        const courseBarCtx = document.getElementById('courseBarChart').getContext('2d');
+        new Chart(courseBarCtx, {
+            type: 'bar',
+            data: {
+                labels: ['理论类', '政策类', '实践类', '其他类'],
+                datasets: [
+                    {
+                        label: '总平台',
+                        data: [25, 30, 15, 10],
+                        backgroundColor: '#165DFF',
+                        borderRadius: 4,
+                        barPercentage: 0.6
+                    },
+                    {
+                        label: '分平台',
+                        data: [18, 22, 10, 8],
+                        backgroundColor: '#36CFC9',
+                        borderRadius: 4,
+                        barPercentage: 0.6
+                    }
+                ]
+            },
+            options: {
+                ...chartOptions,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: '#eee'
+                        },
+                        ticks: {
+                            font: { size: 14 }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: { size: 14 }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 2. 教学基地体系图表 - 占比
+        const baseCtx = document.getElementById('baseChart').getContext('2d');
+        new Chart(baseCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['红色教育基地', '统战教育基地', '实践基地', '其他基地'],
+                datasets: [
+                    {
+                        label: '总平台',
+                        data: [12, 18, 20, 5],
+                        backgroundColor: ['#E53E3E', '#165DFF', '#38A169', '#805AD5'],
+                        borderWidth: 1
+                    },
+                    {
+                        label: '分平台',
+                        data: [8, 15, 16, 4],
+                        backgroundColor: ['#E53E3E80', '#165DFF80', '#38A16980', '#805AD580'],
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                ...chartOptions,
+                cutout: '65%'
+            }
+        });
+
+        // 教学基地条形图 - 数值对比
+        const baseBarCtx = document.getElementById('baseBarChart').getContext('2d');
+        new Chart(baseBarCtx, {
+            type: 'bar',
+            data: {
+                labels: ['红色教育基地', '统战教育基地', '实践基地', '其他基地'],
+                datasets: [
+                    {
+                        label: '总平台',
+                        data: [12, 18, 20, 5],
+                        backgroundColor: '#165DFF',
+                        borderRadius: 4,
+                        barPercentage: 0.6
+                    },
+                    {
+                        label: '分平台',
+                        data: [8, 15, 16, 4],
+                        backgroundColor: '#38A169',
+                        borderRadius: 4,
+                        barPercentage: 0.6
+                    }
+                ]
+            },
+            options: {
+                ...chartOptions,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: '#eee'
+                        },
+                        ticks: {
+                            font: { size: 14 }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: { size: 14 }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 3. 师资类别统计 - 类别占比图表
+        const teacherTypeCtx = document.getElementById('teacherTypeChart').getContext('2d');
+        new Chart(teacherTypeCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['专职教师', '兼职教师', '外聘专家', '客座教授'],
+                datasets: [
+                    {
+                        label: '总平台',
+                        data: [40, 25, 15, 10],
+                        backgroundColor: ['#165DFF', '#36CFC9', '#FFC53D', '#FF7D00'],
+                        borderWidth: 1
+                    },
+                    {
+                        label: '分平台',
+                        data: [30, 20, 10, 8],
+                        backgroundColor: ['#165DFF80', '#36CFC980', '#FFC53D80', '#FF7D0080'],
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                ...chartOptions,
+                cutout: '65%'
+            }
+        });
+
+        // 师资类别统计 - 数值对比图表
+        const teacherTypeBarCtx = document.getElementById('teacherTypeBarChart').getContext('2d');
+        new Chart(teacherTypeBarCtx, {
+            type: 'bar',
+            data: {
+                labels: ['专职教师', '兼职教师', '外聘专家', '客座教授'],
+                datasets: [
+                    {
+                        label: '总平台',
+                        data: [40, 25, 15, 10],
+                        backgroundColor: '#165DFF',
+                        borderRadius: 4,
+                        barPercentage: 0.6
+                    },
+                    {
+                        label: '分平台',
+                        data: [30, 20, 10, 8],
+                        backgroundColor: '#36CFC9',
+                        borderRadius: 4,
+                        barPercentage: 0.6
+                    }
+                ]
+            },
+            options: {
+                ...chartOptions,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: '#eee'
+                        },
+                        ticks: {
+                            font: { size: 14 }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: { size: 14 }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 4. 师资结构分析 - 职称占比图表
+        const titleCtx = document.getElementById('teacherTitleChart').getContext('2d');
+        new Chart(titleCtx, {
+            type: 'pie',
+            data: {
+                labels: ['高级职称', '中级职称', '初级职称', '其他'],
+                datasets: [
+                    {
+                        data: [25, 35, 20, 10],
+                        backgroundColor: ['#165DFF', '#36CFC9', '#FFC53D', '#FF7D00'],
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: chartOptions
+        });
+
+        // 4. 师资结构分析 - 年龄分布图表
+        const ageCtx = document.getElementById('teacherAgeChart').getContext('2d');
+        new Chart(ageCtx, {
+            type: 'bar',
+            data: {
+                labels: ['30岁以下', '30-40岁', '40-50岁', '50岁以上'],
+                datasets: [
+                    {
+                        label: '总平台',
+                        data: [5, 20, 40, 15],
+                        backgroundColor: '#165DFF',
+                        borderRadius: 4,
+                        barPercentage: 0.6
+                    },
+                    {
+                        label: '分平台',
+                        data: [3, 15, 30, 12],
+                        backgroundColor: '#36CFC9',
+                        borderRadius: 4,
+                        barPercentage: 0.6
+                    }
+                ]
+            },
+            options: {
+                ...chartOptions,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: '#eee'
+                        },
+                        ticks: {
+                            font: { size: 14 }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: { size: 14 }
+                        }
+                    }
+                }
+            }
+        });
+          // 自动调整高度逻辑
+      function resetHeight() {
+        const height = Math.max(
+            document.body.scrollHeight,
+            document.documentElement.scrollHeight,
+            document.body.offsetHeight,
+            document.documentElement.offsetHeight
+        );
+        
+        if (window.parent) {
+            window.parent.postMessage({
+                type: 'resize',
+                height: height + 20
+            }, '*');
+        }
+      }
+
+      // 监听内容变化
+      const resizeObserver = new ResizeObserver(entries => {
+        window.requestAnimationFrame(() => {
+            resetHeight();
+        });
+      });
+      resizeObserver.observe(document.body);
+      
+      // 初始加载触发
+      window.addEventListener('load', resetHeight);
+
+      // 监听来自父页面的消息
+      window.addEventListener('message', function(event) {
+        if (event.data && event.data.type === 'requestHeight') {
+            resetHeight();
+        }
+      });
+    </script>
+</body>
+</html>

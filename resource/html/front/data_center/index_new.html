@@ -1,0 +1,734 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>统战数据展示中心</title>
+    <script src="js/echarts.min.js"></script>
+    <script src="js/jquery.min.js"></script>
+    <script src="js/china.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Microsoft YaHei", Arial, sans-serif;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e8edf3 100%);
+        color: #333;
+        height: 1000px;
+      }
+
+      /* 主容器 */
+      .data-screen {
+        max-width: 1400px;
+        margin: 10px auto;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* 主体内容区 */
+      .screen-content {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 30% 70%;
+        gap: 10px;
+        overflow: hidden;
+      }
+
+      /* 左侧面板 */
+      .left-panel,
+      .right-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      /* 中间面板 */
+      .middle-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      /* 卡片样式 */
+      .card {
+        background: #ffffff;
+        border: 1px solid #f0f0f0;
+        border-radius: 8px;
+        padding: 15px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: #e8e8e8;
+      }
+
+      .card-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #f5f5f5;
+        display: flex;
+        align-items: center;
+      }
+
+      .card-title::before {
+        content: "";
+        width: 4px;
+        height: 20px;
+        background: #cc2c0c;
+        margin-right: 10px;
+        border-radius: 2px;
+      }
+
+      /* 左侧模块1：统战对象学习TOP5 */
+      .top5-list {
+        flex: 1;
+        height: 450px;
+        /* padding-bottom: 10px; */
+      }
+
+      .rank-item {
+        display: flex;
+        align-items: center;
+        padding: 10px;
+        margin-bottom: 8px;
+        background: #fafafa;
+        border-radius: 4px;
+        border-left: 3px solid #e02626;
+        transition: all 0.3s;
+      }
+
+      .rank-item:hover {
+        background: #f0f0f0;
+        transform: translateX(5px);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      }
+
+      .rank-num {
+        width: 32px;
+        height: 32px;
+        background: #e0e0e0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 15px;
+        font-size: 17px;
+        color: #666;
+      }
+
+      .rank-name {
+        flex: 1;
+        font-size: 17px;
+        color: #666;
+      }
+
+      .rank-value {
+        font-size: 17px;
+        font-weight: bold;
+        color: #cc2c0c;
+        margin-left: 10px;
+      }
+
+      /* 左侧模块2：学习占比 */
+      .study-ratio {
+        flex: 1;
+      }
+
+      /* 左侧模块3：扩展区域 */
+      .extend-area {
+        flex: 0.8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #666;
+      }
+
+      /* 中间模块1：总体数据 */
+      .overview-data {
+        height: 150px;
+      }
+
+      .data-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 10px;
+        height: calc(100% - 45px);
+      }
+
+      .data-item {
+        background: #fafafa;
+        border-radius: 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #f0f0f0;
+        transition: all 0.3s;
+      }
+
+      .data-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+        border-color: #e0e0e0;
+      }
+
+      .data-label {
+        font-size: 15px;
+        color: #999;
+        margin-bottom: 10px;
+        font-weight: normal;
+      }
+
+      .data-value {
+        font-size: 32px;
+        font-weight: bold;
+        color: #1976d2;
+        text-shadow: none;
+      }
+
+      .data-unit {
+        font-size: 16px;
+        color: #999;
+        margin-left: 3px;
+        font-weight: normal;
+      }
+
+      /* 中间模块2：地图 */
+      .map-area {
+        flex: 1;
+        min-height: 0;
+      }
+
+      .map-container {
+        width: 100%;
+        height: 90%;
+      }
+
+      /* 中间模块3：底部图表 */
+      .bottom-charts {
+        height: 250px;
+      }
+
+      .charts-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        height: calc(100% - 45px);
+      }
+
+      .chart-item {
+        background: #fafafa;
+        border-radius: 6px;
+        padding: 0px 10px;
+        border: 1px solid #f0f0f0;
+      }
+
+      .chart-subtitle {
+        font-size: 15px;
+        color: #999;
+        margin-bottom: 5px;
+        text-align: center;
+        font-weight: normal;
+      }
+
+      .chart-box {
+        width: 100%;
+        height: calc(100% - 60px);
+      }
+
+      /* 滚动条样式 */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: #f0f2f5;
+        border-radius: 3px;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: #c0c4cc;
+        border-radius: 3px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: #165dff;
+      }
+
+      /* 动画效果 */
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      .loading {
+        animation: pulse 1.5s infinite;
+      }
+
+      /* 响应式调整 */
+      @media screen and (max-width: 1600px) {
+        .screen-title {
+          font-size: 28px;
+        }
+        .data-value {
+          font-size: 25px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="data-screen">
+      <!-- 头部 -->
+      <!-- <div class="screen-header">
+      <div class="screen-title"></div>
+      <div class="screen-time" id="currentTime"></div>
+    </div> -->
+
+      <!-- 主体内容 -->
+      <div class="screen-content">
+        <!-- 左侧面板 -->
+        <div class="left-panel">
+          <!-- 左2：本年度学习占比 -->
+          <div class="card study-ratio">
+            <div class="card-title">本年度学习占比</div>
+            <div
+              id="studyRatioChart"
+              style="width: 100%; height: calc(100% - 45px)"
+            ></div>
+          </div>
+          <!-- 左1：统战对象学习排名TOP5 -->
+          <div class="card top5-list" style="height: 200%">
+            <div class="card-title">统战对象学习排名TOP5</div>
+            <div class="rank-item">
+              <div class="rank-num">1</div>
+              <div class="rank-name">民主党派成员</div>
+              <div class="rank-value">128,640人</div>
+            </div>
+            <div class="rank-item">
+              <div class="rank-num">2</div>
+              <div class="rank-name">无党派人士</div>
+              <div class="rank-value">97,210人</div>
+            </div>
+            <div class="rank-item">
+              <div class="rank-num">3</div>
+              <div class="rank-name">党外知识分子</div>
+              <div class="rank-value">84,530人</div>
+            </div>
+            <div class="rank-item">
+              <div class="rank-num">4</div>
+              <div class="rank-name">少数民族代表人士</div>
+              <div class="rank-value">62,180人</div>
+            </div>
+            <div class="rank-item">
+              <div class="rank-num">5</div>
+              <div class="rank-name">宗教界代表人士</div>
+              <div class="rank-value">49,820人</div>
+            </div>
+          </div>
+
+          <!-- 左3：学习时长统计 -->
+          <div
+            class="card extend-area"
+            style="
+              flex-direction: column;
+              justify-content: flex-start;
+              align-items: stretch;
+            "
+          >
+            <div class="card-title">学习时长统计</div>
+            <div
+              style="display: flex; flex-direction: column; gap: 12px; flex: 1"
+            >
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  padding: 12px;
+                  background: #f0f7ff;
+                  border-radius: 6px;
+                  border-left: 3px solid #1976d2;
+                "
+              >
+                <span style="font-size: 16px; color: #666"
+                  >本月累计学习时长</span
+                >
+                <span style="font-size: 20px; font-weight: bold; color: #1976d2"
+                  >156,892<span
+                    style="font-size: 14px; color: #999; margin-left: 3px"
+                    >小时</span
+                  ></span
+                >
+              </div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  padding: 12px;
+                  background: #fff3e0;
+                  border-radius: 6px;
+                  border-left: 3px solid #fb8c00;
+                "
+              >
+                <span style="font-size: 16px; color: #666">人均学习时长</span>
+                <span style="font-size: 20px; font-weight: bold; color: #fb8c00"
+                  >26.8<span
+                    style="font-size: 14px; color: #999; margin-left: 3px"
+                    >小时</span
+                  ></span
+                >
+              </div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  padding: 12px;
+                  background: #f1f8e9;
+                  border-radius: 6px;
+                  border-left: 3px solid #7cb342;
+                "
+              >
+                <span style="font-size: 16px; color: #666">活跃学员数</span>
+                <span style="font-size: 20px; font-weight: bold; color: #7cb342"
+                  >5,863<span
+                    style="font-size: 14px; color: #999; margin-left: 3px"
+                    >人</span
+                  ></span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中间面板 -->
+        <div class="middle-panel">
+          <!-- 中1：总体情况数据 -->
+          <div class="card overview-data">
+            <div class="card-title">总平台总体情况</div>
+            <div class="data-grid">
+              <div class="data-item">
+                <div class="data-label">学习矩阵</div>
+                <div class="data-value">
+                  31<span class="data-unit">个</span>
+                </div>
+              </div>
+              <div class="data-item">
+                <div class="data-label">注册用户数</div>
+                <div class="data-value" style="color: #e02626">
+                  352,268<span class="data-unit">人</span>
+                </div>
+              </div>
+              <div class="data-item">
+                <div class="data-label">课程总数</div>
+                <div class="data-value">
+                  2,500<span class="data-unit">门</span>
+                </div>
+              </div>
+              <div class="data-item">
+                <div class="data-label">共享课程</div>
+                <div class="data-value">
+                  356<span class="data-unit">门</span>
+                </div>
+              </div>
+              <div class="data-item">
+                <div class="data-label">共享基地</div>
+                <div class="data-value">
+                  98<span class="data-unit">个</span>
+                </div>
+              </div>
+              <div class="data-item">
+                <div class="data-label">共享师资</div>
+                <div class="data-value">
+                  256<span class="data-unit">人</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 中2：全国地图 -->
+          <div class="card map-area">
+            <div class="card-title">学习平台排名</div>
+            <div id="mapChart" class="map-container"></div>
+          </div>
+
+          <!-- 中3：运行数据图表 -->
+          <div class="card bottom-charts">
+            <div class="card-title">平台运行数据</div>
+            <div class="charts-grid">
+              <div class="chart-item">
+                <div class="chart-subtitle">访问趋势</div>
+                <div id="visitTrendChart" class="chart-box"></div>
+              </div>
+              <div class="chart-item">
+                <div class="chart-subtitle">终端占比</div>
+                <div id="terminalChart" class="chart-box"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // 初始化图表
+      function initChart(id, option) {
+        const dom = document.getElementById(id);
+        if (!dom) return null;
+        const chart = echarts.init(dom);
+        chart.setOption(option);
+        return chart;
+      }
+
+      // 更新时间
+      function updateTime() {
+        //   const now = new Date();
+        //   const timeStr = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 ' +
+        //                   String(now.getHours()).padStart(2, '0') + ':' +
+        //                   String(now.getMinutes()).padStart(2, '0') + ':' +
+        //                   String(now.getSeconds()).padStart(2, '0');
+        //   document.getElementById('currentTime').textContent = timeStr;
+      }
+
+      // 页面加载完成后初始化
+      window.addEventListener("load", function () {
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        // 左侧：学习占比饼图
+        initChart("studyRatioChart", {
+          tooltip: { trigger: "item" },
+          series: [
+            {
+              type: "pie",
+              radius: ["40%", "70%"],
+              data: [
+                { value: 85, name: "自主学习" },
+                { value: 15, name: "网络专题班" },
+              ],
+              label: {
+                show: true,
+                formatter: "{b}: {c}%",
+                color: "#333",
+                fontSize: 14,
+              },
+              itemStyle: {
+                color: function (params) {
+                  return ["#1E88E5", "#42A5F5"][params.dataIndex];
+                },
+              },
+            },
+          ],
+        });
+
+        // 中间：地图
+        initChart("mapChart", {
+          tooltip: { trigger: "item" },
+          visualMap: {
+            min: 0,
+            max: 500000,
+            left: "left",
+            top: "bottom",
+            text: ["高", "低"],
+            inRange: { color: ["#E3F2FD", "#1E88E5"] },
+            textStyle: { color: "#333" },
+          },
+          series: [
+            {
+              name: "学习人数",
+              type: "map",
+              map: "china",
+              roam: true,
+              zoom: 1.6,
+              label: { show: true, color: "#333" },
+              data: [
+                { name: "北京", value: 352268 },
+                { name: "上海", value: 285600 },
+                { name: "广东", value: 428900 },
+                { name: "江苏", value: 386500 },
+                { name: "浙江", value: 325800 },
+                { name: "山东", value: 368900 },
+              ],
+            },
+          ],
+        });
+
+        // 访问趋势图
+        initChart("visitTrendChart", {
+          tooltip: { trigger: "axis" },
+          grid: { left: "10%", right: "5%", bottom: "15%", top: "10%" },
+          xAxis: {
+            type: "category",
+            data: [
+              "1月",
+              "2月",
+              "3月",
+              "4月",
+              "5月",
+              "6月",
+              "7月",
+              "8月",
+              "9月",
+              "10月",
+              "11月",
+              "12月",
+            ],
+            axisLabel: { color: "#666", fontSize: 12 },
+            axisLine: { lineStyle: { color: "#e0e6ed" } },
+          },
+          yAxis: {
+            type: "value",
+            axisLabel: { color: "#666", fontSize: 12 },
+            axisLine: { lineStyle: { color: "#e0e6ed" } },
+            splitLine: { lineStyle: { color: "#f0f2f5" } },
+          },
+          series: [
+            {
+              name: "线下活动",
+              type: "line",
+              smooth: true,
+              data: [
+                12000, 15000, 18000, 16000, 20000, 22000, 25000, 28000, 26000,
+                24000, 27000, 30000,
+              ],
+              lineStyle: { color: "#1E88E5", width: 2 },
+              areaStyle: {
+                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                  { offset: 0, color: "rgba(30,136,229,0.3)" },
+                  { offset: 1, color: "rgba(30,136,229,0.05)" },
+                ]),
+              },
+            },
+            {
+              name: "线上活动",
+              type: "line",
+              smooth: true,
+              data: [
+                18000, 22000, 25000, 23000, 28000, 32000, 35000, 38000, 36000,
+                34000, 37000, 40000,
+              ],
+              lineStyle: { color: "#E53935", width: 2 },
+              areaStyle: {
+                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                  { offset: 0, color: "rgba(229,57,53,0.3)" },
+                  { offset: 1, color: "rgba(229,57,53,0.05)" },
+                ]),
+              },
+            },
+          ],
+        });
+
+        // 终端占比
+        initChart("terminalChart", {
+          tooltip: { trigger: "item" },
+          series: [
+            {
+              type: "pie",
+              radius: "60%",
+              data: [
+                { value: 65, name: "PC端" },
+                { value: 25, name: "H5" },
+                { value: 10, name: "APP" },
+              ],
+              label: {
+                show: true,
+                formatter: "{b}: {c}%",
+                color: "#333",
+                fontSize: 12,
+              },
+              itemStyle: {
+                color: function (params) {
+                  return ["#1976D2", "#42A5F5", "#90CAF9"][params.dataIndex];
+                },
+              },
+            },
+          ],
+        });
+
+        // 窗口大小调整
+        window.addEventListener("resize", function () {
+          const chartIds = [
+            "studyRatioChart",
+            "mapChart",
+            "visitTrendChart",
+            "terminalChart",
+            "courseSystemChart",
+            "courseBarChart",
+            "baseSystemChart",
+            "baseBarChart",
+            "teacherTitleChart",
+            "teacherTitleBarChart",
+            "teacherAgeChart",
+            "teacherAgeBarChart",
+          ];
+          chartIds.forEach((id) => {
+            const dom = document.getElementById(id);
+            if (dom) {
+              const instance = echarts.getInstanceByDom(dom);
+              if (instance) instance.resize();
+            }
+          });
+        });
+      });
+          // 自动调整高度逻辑
+      function resetHeight() {
+        const height = Math.max(
+            document.body.scrollHeight,
+            document.documentElement.scrollHeight,
+            document.body.offsetHeight,
+            document.documentElement.offsetHeight
+        );
+        
+        if (window.parent) {
+            window.parent.postMessage({
+                type: 'resize',
+                height: height + 20
+            }, '*');
+        }
+      }
+
+      // 监听内容变化
+      const resizeObserver = new ResizeObserver(entries => {
+        window.requestAnimationFrame(() => {
+            resetHeight();
+        });
+      });
+      resizeObserver.observe(document.body);
+      
+      // 初始加载触发
+      window.addEventListener('load', resetHeight);
+
+      // 监听来自父页面的消息
+      window.addEventListener('message', function(event) {
+        if (event.data && event.data.type === 'requestHeight') {
+            resetHeight();
+        }
+      });
+    </script>
+</body>
+</html>
+

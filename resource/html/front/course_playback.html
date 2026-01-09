@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>新科技革命与产业变革前瞻 - 课程播放页</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
+      }
+
+      body {
+        background: #f0f2f5;
+        color: #333;
+        line-height: 1.6;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0px 0;
+      }
+
+      /* 主内容区 */
+      .main-content {
+        display: flex;
+        gap: 25px;
+        margin-top: 5px;
+      }
+
+      /* 左侧播放区 */
+      .play-area {
+        width: 75%;
+      }
+
+      .video-container {
+        background: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        transition: box-shadow 0.3s ease;
+      }
+
+      .video-container:hover {
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+      }
+
+      .video-player {
+        width: 100%;
+        height: 480px;
+        border-radius: 6px;
+        background-color: #000;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+      }
+
+      .video-player:hover {
+        transform: translateZ(0);
+      }
+
+      .video-controls {
+        margin-top: 15px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        font-size: 14px;
+        flex-wrap: wrap;
+      }
+
+      .video-controls select,
+      .video-controls button {
+        padding: 6px 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        transition: all 0.2s ease;
+      }
+
+      .video-controls select:focus,
+      .video-controls button:focus {
+        outline: none;
+        border-color: #005ea6;
+        box-shadow: 0 0 0 2px rgba(0, 94, 166, 0.1);
+      }
+
+      .video-controls button {
+        background: #005ea6;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .video-controls button:hover {
+        background: #004a87;
+        transform: translateY(-1px);
+      }
+
+      .video-controls button:active {
+        transform: translateY(0);
+      }
+
+      .video-controls .btn-secondary {
+        background: #f0f2f5;
+        color: #333;
+      }
+
+      .video-controls .btn-secondary:hover {
+        background: #e5e7eb;
+      }
+
+      .course-actions {
+        margin-left: auto;
+        display: flex;
+        gap: 20px;
+      }
+
+      .course-title {
+        font-size: 20px;
+        color: #222;
+      }
+
+      /* 标签页样式 */
+      .tab-nav {
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        position: relative;
+        margin-bottom: 10px;
+      }
+      /* 
+      .tab-nav:after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background-color: #005ea6;
+        transition: width 0.3s ease, left 0.3s ease;
+      } */
+
+      .tab-btn {
+        padding: 12px 24px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        font-size: 18px;
+        color: #000;
+        position: relative;
+        transition: color 0.3s ease;
+      }
+
+      .tab-btn.active {
+        color: #005ea6;
+        font-weight: 500;
+      }
+
+      .tab-content {
+        padding: 25px;
+        background: #fff;
+        border-radius: 0 0 8px 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        margin-bottom: 30px;
+        margin-top: 20px;
+        height: 550px;
+      }
+
+      .tab-panel {
+        display: none;
+        animation: fadeIn 0.5s ease;
+      }
+
+      .tab-panel.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* 右侧侧边栏 */
+      .side-bar {
+        width: 35%;
+      }
+
+      .side-tab-nav {
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        background-color: #fff;
+        border-radius: 8px 8px 0 0;
+        overflow: hidden;
+      }
+
+      .side-tab-btn {
+        width: 33.33%;
+        padding: 12px 0;
+        border: none;
+        background: #f5f7fa;
+        cursor: pointer;
+        font-size: 18px;
+        transition: all 0.3s ease;
+      }
+
+      .side-tab-btn.active {
+        background: #fff;
+        border-bottom: 2px solid #005ea6;
+        font-weight: 500;
+        color: #005ea6;
+      }
+
+      .side-panel {
+        padding: 20px;
+        background: #fff;
+        border-radius: 0 0 8px 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        display: none;
+        min-height: 400px;
+        height: 1100px;
+      }
+
+      .side-panel.active {
+        display: block;
+        animation: fadeIn 0.5s ease;
+      }
+
+      /* 目录项样式 */
+      .catalog-item {
+        padding: 15px;
+        border-radius: 6px;
+        background: #f9f9f9;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-left: 3px solid transparent;
+      }
+
+      .catalog-item:hover {
+        transform: translateX(3px);
+        background-color: #f0f7ff;
+      }
+
+      .catalog-item.active {
+        background: #e6f7ff;
+        border-left: 3px solid #005ea6;
+        box-shadow: 0 2px 8px rgba(0, 94, 166, 0.1);
+      }
+
+      .catalog-title {
+        font-size: 18px;
+        margin-bottom: 5px;
+        color: #222;
+        font-weight: 500;
+      }
+
+      .catalog-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 15px;
+        color: #666;
+      }
+
+      .catalog-desc {
+        font-size: 16px;
+        color: #555;
+        margin-top: 5px;
+        line-height: 1.5;
+      }
+
+      /* 练习与反馈样式 */
+      .exercise-item {
+        padding: 15px;
+        background: #f9f9f9;
+        border-radius: 6px;
+        margin-bottom: 15px;
+        border: 1px solid #f0f0f0;
+      }
+
+      .feedback-star {
+        color: #ccc;
+        cursor: pointer;
+        font-size: 20px;
+        transition: all 0.2s ease;
+        margin-right: 2px;
+      }
+
+      .feedback-star:hover {
+        transform: scale(1.1);
+      }
+
+      .feedback-star.active {
+        color: #ffc107;
+      }
+
+      textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        margin: 10px 0;
+        font-size: 16px;
+        resize: vertical;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      textarea:focus {
+        outline: none;
+        border-color: #005ea6;
+        box-shadow: 0 0 0 2px rgba(0, 94, 166, 0.1);
+      }
+
+      /* 课程信息样式优化 */
+      #intro h3 {
+        margin-bottom: 15px;
+        color: #222;
+        font-size: 20px;
+        font-weight: 600;
+      }
+
+      #intro p {
+        margin-bottom: 12px;
+        line-height: 1.7;
+      }
+
+      .course-meta {
+        display: flex;
+        gap: 25px;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px dashed #eee;
+      }
+
+      .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #666;
+      }
+
+      .meta-item i {
+        color: #005ea6;
+      }
+
+      /* 讨论区样式 */
+      #discuss h3 {
+        margin-bottom: 20px;
+        color: #222;
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .discussion-item {
+        padding: 15px;
+        background: #f9f9f9;
+        border-radius: 6px;
+        margin-bottom: 15px;
+        border-left: 3px solid #eee;
+        transition: border-color 0.3s ease;
+      }
+
+      .discussion-item:hover {
+        border-left-color: #005ea6;
+      }
+
+      .discussion-item strong {
+        color: #222;
+      }
+
+      .discussion-time {
+        color: #666;
+        font-size: 15px;
+        margin-top: 5px;
+        display: block;
+      }
+
+      .discussion-input {
+        margin-top: 0px;
+      }
+
+      /* 练习区样式 */
+      #exercise h4 {
+        margin-bottom: 20px;
+        color: #222;
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .exercise-item p strong {
+        color: #222;
+      }
+
+      .pending-exercises {
+        margin-top: 25px;
+      }
+
+      .pending-exercises p {
+        color: #222;
+        font-weight: 500;
+        margin-bottom: 12px;
+      }
+
+      .pending-exercises ul {
+        list-style: none;
+      }
+
+      .pending-exercises li {
+        padding: 8px 0;
+        border-bottom: 1px dashed #eee;
+        color: #555;
+        transition: color 0.3s ease;
+      }
+
+      .pending-exercises li:hover {
+        color: #005ea6;
+      }
+
+      /* 反馈区样式 */
+      #feedback h4 {
+        margin-bottom: 20px;
+        color: #222;
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      #feedback p {
+        color: #555;
+        margin-bottom: 5px;
+      }
+
+      .star-container {
+        margin: 15px 0;
+      }
+
+      /* 按钮通用样式 */
+      .btn {
+        padding: 8px 20px;
+        background: #005ea6;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .btn:hover {
+        background: #004a87;
+        transform: translateY(-1px);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+      }
+
+      /* 响应式设计 */
+      @media (max-width: 1200px) {
+        .container,
+        .nav-container {
+          width: 95%;
+        }
+      }
+
+      @media (max-width: 992px) {
+        .main-content {
+          flex-direction: column;
+        }
+
+        .play-area,
+        .side-bar {
+          width: 100%;
+        }
+
+        .video-player {
+          height: 400px;
+        }
+
+        .side-bar {
+          margin-top: 30px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .video-player {
+          height: 300px;
+        }
+
+        .nav-bar ul {
+          display: none;
+        }
+
+        .video-controls {
+          gap: 10px;
+        }
+
+        .course-actions {
+          margin-left: 0;
+          margin-top: 10px;
+          width: 100%;
+          justify-content: space-between;
+        }
+      }
+    </style>
+    <!-- 引入图标库 -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <!-- 主内容区 -->
+      <div class="main-content">
+        <!-- 左侧播放区 -->
+        <div class="play-area">
+          <div class="video-container">
+            <!-- 视频播放器 -->
+            <video
+              class="video-player"
+              controls
+              poster="../../../resource/image/show/n62357031logo.png"
+            >
+              <source src="your-video-file.mp4" type="video/mp4" />
+              您的浏览器不支持HTML5视频播放，请升级浏览器
+            </video>
+
+            <!-- 视频控制栏 -->
+            <div class="video-controls">
+              <h2 class="course-title" id="courseTitle">
+                新科技革命与产业变革前瞻（一）
+              </h2>
+              <!-- <span><i class="fas fa-tachometer-alt"></i> 倍速:</span>
+                        <select id="speedControl">
+                            <option value="0.5">0.5x</option>
+                            <option value="1" selected>1x</option>
+                            <option value="1.25">1.25x</option>
+                            <option value="1.5">1.5x</option>
+                            <option value="2">2x</option>
+                        </select>
+                        <span><i class="fas fa-video"></i> 清晰度:</span>
+                        <select>
+                            <option>标清</option>
+                            <option selected>高清</option>
+                            <option>超清</option>
+                        </select> -->
+
+              <div class="course-actions">
+                <div class="meta-item">
+                  <i class="fas fa-star"></i>
+                  <span>9.8分</span>
+                </div>
+                <button class="btn-secondary">
+                  <i class="fas fa-mobile-alt"></i> 用手机看
+                </button>
+                <button><i class="fas fa-heart"></i> 收藏</button>
+                <button class="btn-secondary">
+                  <i class="fas fa-share-alt"></i> 分享
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 标签页内容 -->
+          <div class="tab-content">
+            <!-- 标签页导航 -->
+            <div class="tab-nav">
+              <button class="tab-btn active" onclick="switchTab('intro')">
+                课程简介
+              </button>
+              <button class="tab-btn" onclick="switchTab('subtitle')">
+                AI字幕
+              </button>
+              <button class="tab-btn" onclick="switchTab('discuss')">
+                讨论区
+              </button>
+            </div>
+            <!-- 课程简介 -->
+            <div class="tab-panel active" id="intro">
+              <p style="line-height: 1.7; margin-bottom: 12px">
+                本次课程主要讨论新科技革命和产业变革对国家现代化建设的重要影响，课程首先回顾历史上科技革命的发展脉络，分析新科技革命和产业变革的重要性，以及其对国家现代化建设的全局性、战略性影响，强调深刻认识科技革命新趋势和特点的必要性。
+              </p>
+              <p><strong>讲师：</strong>张明教授（科技部战略研究院研究员）</p>
+              <p><strong>所属学科：</strong>科技创新、产业经济</p>
+              <p><strong>课程难度：</strong>中级</p>
+              <p><strong>学习目标：</strong></p>
+              <ul style="margin: 10px 0 10px 20px; line-height: 1.7">
+                <li>理解新科技革命的发展背景与趋势</li>
+                <li>掌握产业变革的核心驱动力</li>
+                <li>分析科技革命对国家战略的影响</li>
+                <li>探索企业应对科技变革的策略</li>
+              </ul>
+              <p>
+                <strong>评分：</strong>
+                <span style="color: #ffc107">★★★★★</span> 9.8分 (1200人评价)
+              </p>
+            </div>
+
+            <!-- AI字幕 -->
+            <div
+              class="tab-panel"
+              id="subtitle"
+              style="
+                flex-direction: column;
+                font-family: -apple-system, BlinkMacSystemFont, Helvetica, Arial,
+                  sans-serif;
+              "
+            >
+              <div style="font-weight: 600; color: #555">00:00:25</div>
+              <div>
+                各位学员大家好，今天我跟大家交流新科技革命与产业变革的话题，分享一些研究心得。
+                党的二十届三中全会公报在强调我们所处的时代背景时，用了"三个面对"：
+                一是面对纷繁复杂的国际国内形势，二是面对新一轮科技革命和产业变革，三是面对人民群众新期待。
+                所以在这三个背景下，我们必须自觉把改革摆在更加突出位置，紧紧围绕推进中国式现代化进一步全面深化改革。
+                从这个意义里我们能体会到，新一轮科技革命和产业变革，对我们的现代化建设具有极其重要的、全局性的、战略性的影响。
+                所以我们应当深刻认识科技革命与国家现代化的关系，深刻认识科技革命和产业变革的新趋势和特点。
+                00:03:15 首先，我们来回顾一下历史上的几次科技革命...
+              </div>
+            </div>
+
+            <!-- 讨论区 -->
+            <div class="tab-panel" id="discuss">
+              <div class="discussion-item">
+                <p>
+                  <strong>学员李小明：</strong
+                  >老师您好，新科技革命对传统制造业的转型路径有哪些建议？
+                </p>
+                <span class="discussion-time">2025-12-10 14:30</span>
+                <div style="border-top: 1px dashed #eee">
+                  <p>
+                    <strong style="color: #005ea6">张明教授 回复：</strong
+                    >传统制造业转型应注重数字化、智能化改造，建议从生产流程自动化入手，逐步实现数据驱动决策，同时关注产业链协同创新。
+                  </p>
+                  <span class="discussion-time">2025-12-10 16:45</span>
+                </div>
+              </div>
+              <div class="discussion-item">
+                <p>
+                  <strong>学员王芳：</strong
+                  >请问中小微企业如何抓住科技革命的机遇？
+                </p>
+                <span class="discussion-time">2025-12-12 09:15</span>
+              </div>
+              <div class="discussion-input">
+                <textarea
+                  rows="4"
+                  placeholder="请输入您的讨论内容..."
+                ></textarea>
+                <button class="btn">
+                  <i class="fas fa-paper-plane"></i> 发布讨论
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧侧边栏 -->
+        <div class="side-bar">
+          <!-- 侧边选项卡导航 -->
+          <div class="side-tab-nav">
+            <button
+              class="side-tab-btn active"
+              onclick="switchSideTab('catalog')"
+            >
+              目录
+            </button>
+            <button class="side-tab-btn" onclick="switchSideTab('assistant')">
+              助教
+            </button>
+            <button class="side-tab-btn" onclick="switchSideTab('exercise')">
+              练习
+            </button>
+            <button class="side-tab-btn" onclick="switchSideTab('feedback')">
+              反馈
+            </button>
+          </div>
+
+          <!-- 目录面板 -->
+          <div class="side-panel active" id="catalog">
+            <!-- 第一节课 - 已完成 -->
+            <div
+              class="catalog-item active"
+              onclick="changeCourse('新科技革命与产业变革前瞻（一）')"
+            >
+              <div class="catalog-header">
+                <div class="catalog-title">新科技革命与产业变革前瞻（一）</div>
+                <div class="catalog-meta">
+                  <span><i class="fas fa-clock"></i> 52分50秒</span>
+                  <span class="status completed"
+                    ><i class="fas fa-check-circle"></i> 已完成</span
+                  >
+                  <span class="progress"
+                    ><i class="fas fa-chart-line"></i> 100% 完成</span
+                  >
+                </div>
+              </div>
+              <div class="catalog-desc">
+                深入剖析新科技革命爆发的时代背景与国家战略布局意义，梳理近代以来三次科技革命的发展脉络与产业影响
+              </div>
+              <!-- 精细化时间节点 -->
+              <div class="time-points">
+                <div class="time-point">
+                  <span class="time">00:05</span
+                  ><span class="content">课程背景与学习目标介绍</span>
+                </div>
+                <div class="time-point">
+                  <span class="time">00:18</span
+                  ><span class="content">新科技革命的核心定义与特征</span>
+                </div>
+                <div class="time-point highlight">
+                  <span class="time">00:30</span
+                  ><span class="content"
+                    >第一次工业革命到信息革命的历史演进案例</span
+                  >
+                </div>
+                <div class="time-point">
+                  <span class="time">00:42</span
+                  ><span class="content">当前科技革命的全球发展态势分析</span>
+                </div>
+                <div class="time-point">
+                  <span class="time">00:50</span
+                  ><span class="content">我国应对科技革命的战略意义解读</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 第二节课 - 未开始 -->
+            <div
+              class="catalog-item"
+              onclick="changeCourse('新科技革命与产业变革前瞻（二）')"
+            >
+              <div class="catalog-header">
+                <div class="catalog-title">新科技革命与产业变革前瞻（二）</div>
+                <div class="catalog-meta">
+                  <span><i class="fas fa-clock"></i> 48分20秒</span>
+                  <span class="status locked"
+                    ><i class="fas fa-lock"></i> 未开始</span
+                  >
+                  <span class="progress"
+                    ><i class="fas fa-chart-line"></i> 0% 完成</span
+                  >
+                </div>
+              </div>
+              <div class="catalog-desc">
+                系统讲解新一代信息技术、人工智能、生物技术等核心技术方向，分析各技术领域的突破点与产业化应用场景
+              </div>
+              <!-- 精细化时间节点 -->
+              <div class="time-points collapsed">
+                <div class="time-point">
+                  <span class="time">00:04</span
+                  ><span class="content">核心技术体系框架介绍</span>
+                </div>
+                <div class="time-point">
+                  <span class="time">00:15</span
+                  ><span class="content">人工智能技术的发展阶段与技术突破</span>
+                </div>
+                <div class="time-point highlight">
+                  <span class="time">00:30</span
+                  ><span class="content">智能制造与工业互联网应用实例解析</span>
+                </div>
+                <div class="time-point">
+                  <span class="time">00:38</span
+                  ><span class="content">生物技术与生命科学的前沿突破点</span>
+                </div>
+                <div class="time-point">
+                  <span class="time">00:45</span
+                  ><span class="content">各技术领域的产业融合路径</span>
+                </div>
+              </div>
+              <button class="toggle-timepoints">展开时间节点</button>
+            </div>
+
+            <!-- 第三节课 - 未开始 -->
+            <div
+              class="catalog-item"
+              onclick="changeCourse('新科技革命与产业变革前瞻（三）')"
+            >
+              <div class="catalog-header">
+                <div class="catalog-title">新科技革命与产业变革前瞻（三）</div>
+                <div class="catalog-meta">
+                  <span><i class="fas fa-clock"></i> 50分15秒</span>
+                  <span class="status locked"
+                    ><i class="fas fa-lock"></i> 未开始</span
+                  >
+                  <span class="progress"
+                    ><i class="fas fa-chart-line"></i> 0% 完成</span
+                  >
+                </div>
+              </div>
+              <div class="catalog-desc">
+                解读国家层面支持科技创新的政策体系，分析科技人才培养的模式创新，探讨适应科技革命的制度创新路径与保障机制
+              </div>
+              <!-- 精细化时间节点 -->
+              <div class="time-points collapsed">
+                <div class="time-point">
+                  <span class="time">00:06</span
+                  ><span class="content">科技创新政策体系整体框架</span>
+                </div>
+                <div class="time-point">
+                  <span class="time">00:20</span
+                  ><span class="content">财税支持与金融扶持政策解读</span>
+                </div>
+                <div class="time-point highlight">
+                  <span class="time">00:30</span
+                  ><span class="content">高端科技人才培养典型案例分析</span>
+                </div>
+                <div class="time-point">
+                  <span class="time">00:40</span
+                  ><span class="content">产学研融合的制度创新路径</span>
+                </div>
+                <div class="time-point">
+                  <span class="time">00:48</span
+                  ><span class="content">政策落地保障机制探讨</span>
+                </div>
+              </div>
+              <button class="toggle-timepoints">展开时间节点</button>
+            </div>
+
+            <!-- 第四节课 - 未开始 -->
+            <div
+              class="catalog-item"
+              onclick="changeCourse('新科技革命与产业变革前瞻（四）')"
+            >
+              <div class="catalog-header">
+                <div class="catalog-title">新科技革命与产业变革前瞻（四）</div>
+                <div class="catalog-meta">
+                  <span><i class="fas fa-clock"></i> 45分30秒</span>
+                  <span class="status locked"
+                    ><i class="fas fa-lock"></i> 未开始</span
+                  >
+                  <span class="progress"
+                    ><i class="fas fa-chart-line"></i> 0% 完成</span
+                  >
+                </div>
+              </div>
+              <div class="catalog-desc">
+                通过国内外典型企业的转型案例，分析传统产业数字化转型、新兴产业培育的实践路径，总结可复制的成功经验与避坑指南
+              </div>
+              <!-- 精细化时间节点 -->
+              <div class="time-points collapsed">
+                <div class="time-point">
+                  <span class="time">00:05</span
+                  ><span class="content">企业数字化转型的核心要素介绍</span>
+                </div>
+                <div class="time-point">
+                  <span class="time">00:12</span
+                  ><span class="content">制造业智能化改造典型案例</span>
+                </div>
+                <div class="time-point highlight">
+                  <span class="time">00:30</span
+                  ><span class="content"
+                    >头部科技企业技术创新与产业落地实例</span
+                  >
+                </div>
+                <div class="time-point">
+                  <span class="time">00:38</span
+                  ><span class="content">中小企业转型的路径选择与资源对接</span>
+                </div>
+                <div class="time-point">
+                  <span class="time">00:42</span
+                  ><span class="content">产业变革中的风险防控与应对策略</span>
+                </div>
+              </div>
+              <button class="toggle-timepoints">展开时间节点</button>
+            </div>
+          </div>
+
+          <!-- 配套CSS样式（建议添加到样式表中） -->
+          <style>
+            .catalog-item {
+              padding: 15px;
+              border-bottom: 1px solid #eee;
+              margin-bottom: 10px;
+              border-radius: 8px;
+              transition: background-color 0.3s;
+            }
+            .catalog-item.active {
+              background-color: #f8f9fa;
+              border-left: 4px solid #007bff;
+            }
+            .catalog-header {
+              margin-bottom: 8px;
+            }
+            .catalog-meta {
+              display: flex;
+              gap: 15px;
+              font-size: 12px;
+              color: #666;
+              margin-top: 5px;
+            }
+            .status.completed {
+              color: #28a745;
+            }
+            .status.locked {
+              color: #dc3545;
+            }
+            .catalog-desc {
+              font-size: 13px;
+              color: #444;
+              line-height: 1.5;
+              margin-bottom: 10px;
+            }
+            .time-points {
+              margin-top: 10px;
+              padding-left: 10px;
+              border-left: 2px solid #eee;
+            }
+            .time-points.collapsed {
+              display: none;
+            }
+            .time-point {
+              display: flex;
+              margin-bottom: 6px;
+              font-size: 12px;
+            }
+            .time-point.highlight {
+              background-color: #e8f4fd;
+              padding: 4px 8px;
+              border-radius: 4px;
+            }
+            .time-point .time {
+              min-width: 50px;
+              color: #007bff;
+              font-weight: 600;
+              margin-right: 8px;
+            }
+            .time-point .content {
+              color: #555;
+            }
+            .toggle-timepoints {
+              background: none;
+              border: none;
+              color: #007bff;
+              font-size: 12px;
+              cursor: pointer;
+              padding: 5px 0;
+              display: flex;
+              align-items: center;
+            }
+            .toggle-timepoints:hover {
+              text-decoration: underline;
+            }
+            .progress {
+              color: #888;
+            }
+          </style>
+
+          <!-- 配套JS交互（建议添加到脚本中） -->
+          <script>
+            // 时间节点展开/折叠交互
+            document.querySelectorAll(".toggle-timepoints").forEach((btn) => {
+              btn.addEventListener("click", function () {
+                const timePoints = this.previousElementSibling;
+                if (timePoints.classList.contains("collapsed")) {
+                  timePoints.classList.remove("collapsed");
+                  this.textContent = "收起时间节点";
+                } else {
+                  timePoints.classList.add("collapsed");
+                  this.textContent = "展开时间节点";
+                }
+              });
+            });
+
+            // 课程切换函数（需根据实际需求完善）
+            function changeCourse(courseName) {
+              // 移除所有active类
+              document.querySelectorAll(".catalog-item").forEach((item) => {
+                item.classList.remove("active");
+              });
+              // 给当前点击的课程添加active类
+              event.currentTarget.classList.add("active");
+
+              // 这里添加实际的课程切换逻辑，比如加载对应视频、更新内容等
+              console.log("切换到课程：", courseName);
+            }
+          </script>
+          <!-- 助教面板 -->
+          <div class="side-panel" id="assistant">
+            <h4>智能助教</h4>
+            <p>您可以向智能助教提问课程相关内容，获取学习建议和资源推荐。</p>
+            <textarea rows="4" placeholder="请输入您的问题..."></textarea>
+            <button class="btn">
+              <i class="fas fa-paper-plane"></i> 提交问题
+            </button>
+            <div
+              style="
+                margin-top: 30px;
+                padding-top: 20px;
+                border-top: 1px dashed #eee;
+              "
+            >
+              <h5 style="margin-bottom: 15px; color: #222">助教回复</h5>
+              <div style="font-size: 16px; color: #555; line-height: 1.6">
+                <p>
+                  <strong style="color: #005ea6">Q：</strong
+                  >新科技革命的主要驱动力有哪些？
+                </p>
+                <p>
+                  <strong>A：</strong
+                  >新科技革命的主要驱动力包括人工智能、大数据、物联网、区块链等前沿技术的发展与应用，这些技术推动了产业的数字化转型和创新。
+                </p>
+                <p style="margin-top: 10px">
+                  <strong style="color: #005ea6">Q：</strong
+                  >如何高效利用课程资源进行学习？
+                </p>
+                <p>
+                  <strong>A：</strong
+                  >建议制定学习计划，结合视频、字幕和讨论区内容，积极参与练习和反馈环节，以巩固知识和提升理解。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 练习面板（内容丰富+大字体升级版） -->
+          <div
+            class="side-panel"
+            id="exercise"
+            style="
+              background: #fff;
+              border-radius: 12px;
+              box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+              padding: 24px;
+              overflow: hidden;
+            "
+          >
+            <!-- 练习说明 -->
+            <div
+              style="
+                background: #f0f7ff;
+                border-radius: 8px;
+                padding: 16px;
+                margin-bottom: 24px;
+              "
+            >
+              <p
+                style="
+                  font-size: 16px;
+                  color: #1f2937;
+                  margin: 0 0 8px 0;
+                  font-weight: 500;
+                "
+              >
+                <i
+                  class="fas fa-lightbulb"
+                  style="color: #1677ff; margin-right: 8px"
+                ></i
+                >练习说明
+              </p>
+              <ul
+                style="
+                  font-size: 15px;
+                  color: #4b5563;
+                  margin: 0;
+                  padding-left: 24px;
+                  line-height: 1.8;
+                "
+              >
+                <li>本章节练习共3道题目，包含问答题、简答题、多选题三种类型</li>
+                <li>完成所有练习并通过审核后，可解锁下一章节课程内容</li>
+                <li>
+                  问答题需手动输入答案，字数不少于50字，内容需贴合课程核心知识点
+                </li>
+                <li>提交答案后1-2个工作日内会有专业老师进行批阅评分</li>
+                <li>练习成绩将计入课程总评，占比20%，满分可获得100学习积分</li>
+              </ul>
+            </div>
+
+            <!-- 正在作答的题目 -->
+            <div
+              class="exercise-item"
+              style="
+                background: #f9fafb;
+                border-radius: 10px;
+                padding: 20px;
+                margin-bottom: 24px;
+              "
+            >
+              <div style="margin-bottom: 16px">
+                <span
+                  style="
+                    display: inline-block;
+                    padding: 4px 10px;
+                    background: #e0f2fe;
+                    color: #0284c7;
+                    font-size: 16px;
+                    border-radius: 6px;
+                    margin-right: 10px;
+                  "
+                  >问答题</span
+                >
+                <span style="font-size: 14px; color: #9ca3af">第1题/共3题</span>
+                <p
+                  style="
+                    font-size: 18px;
+                    color: #1f2937;
+                    margin: 10px 0 0 0;
+                    line-height: 1.6;
+                  "
+                >
+                  本次课程提到的"三个面对"具体指什么？请结合课程中讲解的新科技革命背景，详细阐述每个"面对"的核心内涵和实践意义。
+                </p>
+              </div>
+              <textarea
+                rows="5"
+                placeholder="请输入您的答案（不少于50字，建议结合课程中的科技革命历史脉络、核心技术方向等知识点作答）..."
+                style="
+                  width: 100%;
+                  padding: 16px;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                  font-size: 17px;
+                  color: #1f2937;
+                  resize: none;
+                  outline: none;
+                  transition: border-color 0.2s;
+                  box-sizing: border-box;
+                  min-height: 180px;
+                "
+                onfocus="this.style.borderColor='#1677ff'"
+                onblur="this.style.borderColor='#e5e7eb'"
+              ></textarea>
+              <!-- <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+      <div>
+        <span style="font-size: 15px; color: #9ca3af;">字数要求：≥50字</span>
+        <span style="font-size: 14px; color: #d1d5db; margin-left: 10px;">当前：0字</span>
+      </div>
+      <button class="btn" style="display: flex; align-items: center; gap: 8px; padding: 12px 24px; background: #1677ff; color: #fff; border: none; border-radius: 8px; font-size: 17px; cursor: pointer; transition: background 0.2s;">
+        <i class="fas fa-paper-plane"></i> 提交答案
+      </button>
+    </div> -->
+            </div>
+
+            <!-- 待做题目区域
+  <div class="pending-exercises" style="background: #f5f5f5; border-radius: 10px; padding: 20px;">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+      <span style="font-size: 20px; font-weight: 500; color: #1f2937;">待做题目</span>
+      <span style="padding: 4px 10px; background: #fee2e2; color: #dc2626; font-size: 14px; border-radius: 6px;">2题</span>
+    </div>
+    <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 16px;">
+      <li style="display: flex; align-items: flex-start; padding: 12px; border-radius: 6px; transition: background 0.2s; &:hover { background: #eeeeee; }">
+        <i class="fas fa-circle" style="font-size: 10px; margin-right: 12px; color: #d1d5db; margin-top: 8px;"></i>
+        <div style="flex: 1;">
+          <span style="display: inline-block; padding: 2px 8px; background: #fef3c7; color: #d97706; font-size: 14px; border-radius: 4px; margin-bottom: 8px;">简答题</span>
+          <p style="font-size: 17px; color: #4b5563; margin: 0 0 8px 0; line-height: 1.5;">本次学习的主要目标是什么？请从知识掌握、能力提升、实践应用三个维度进行阐述。</p>
+          <div style="display: flex; gap: 16px; font-size: 15px; color: #9ca3af;">
+            <span><i class="fas fa-clock" style="margin-right: 4px;"></i> 预计耗时3分钟</span>
+            <span><i class="fas fa-star" style="margin-right: 4px; color: #f59e0b;"></i> 分值：15分</span>
+          </div>
+        </div>
+      </li>
+      <li style="display: flex; align-items: flex-start; padding: 12px; border-radius: 6px; transition: background 0.2s; &:hover { background: #eeeeee; }">
+        <i class="fas fa-circle" style="font-size: 10px; margin-right: 12px; color: #d1d5db; margin-top: 8px;"></i>
+        <div style="flex: 1;">
+          <span style="display: inline-block; padding: 2px 8px; background: #dbeafe; color: #3b82f6; font-size: 14px; border-radius: 4px; margin-bottom: 8px;">多选题</span>
+          <p style="font-size: 17px; color: #4b5563; margin: 0 0 8px 0; line-height: 1.5;">新科技革命的关键知识点有哪些？（可多选）</p>
+          <div style="font-size: 16px; color: #6b7280; line-height: 1.8;">
+            <div style="margin-bottom: 6px;">□ 科技革命的历史发展脉络</div>
+            <div style="margin-bottom: 6px;">□ 核心技术方向与产业应用场景</div>
+            <div style="margin-bottom: 6px;">□ 政策支持体系与人才培养模式</div>
+            <div style="margin-bottom: 6px;">□ 企业转型的成功案例与实践路径</div>
+            <div>□ 全球科技竞争格局与应对策略</div>
+          </div>
+          <div style="display: flex; gap: 16px; font-size: 15px; color: #9ca3af; margin-top: 8px;">
+            <span><i class="fas fa-clock" style="margin-right: 4px;"></i> 预计耗时2分钟</span>
+            <span><i class="fas fa-star" style="margin-right: 4px; color: #f59e0b;"></i> 分值：10分</span>
+          </div>
+        </div>
+      </li>
+    </ul> -->
+
+            <!-- 练习提示 -->
+            <div
+              style="
+                margin-top: 20px;
+                padding-top: 16px;
+                border-top: 1px solid #e5e7eb;
+              "
+            >
+              <p
+                style="
+                  font-size: 16px;
+                  color: #6b7280;
+                  margin: 0 0 10px 0;
+                  line-height: 1.5;
+                "
+              >
+                <i
+                  class="fas fa-info-circle"
+                  style="color: #93c5fd; margin-right: 6px"
+                ></i>
+                温馨提示：
+              </p>
+              <ul
+                style="
+                  font-size: 15px;
+                  color: #4b5563;
+                  margin: 0;
+                  padding-left: 24px;
+                  line-height: 1.8;
+                "
+              >
+                <li>
+                  完成所有章节练习可获得200学习积分，积分可兑换课程配套资料、专家答疑等权益
+                </li>
+                <li>多选题漏选得一半分数，错选不得分，请认真作答</li>
+                <li>
+                  练习截止时间：2025年12月31日 23:59，逾期未完成将影响课程结业
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- 反馈面板 -->
+          <div class="side-panel" id="feedback">
+            <h4>课程反馈</h4>
+            <p>课程满意度：</p>
+            <div class="star-container">
+              <span class="feedback-star active" onclick="setStar(1)">★</span>
+              <span class="feedback-star active" onclick="setStar(2)">★</span>
+              <span class="feedback-star active" onclick="setStar(3)">★</span>
+              <span class="feedback-star active" onclick="setStar(4)">★</span>
+              <span class="feedback-star" onclick="setStar(5)">★</span>
+            </div>
+            <p>您的建议：</p>
+            <textarea rows="4" placeholder="请输入您的建议..."></textarea>
+            <button class="btn">
+              <i class="fas fa-paper-plane"></i> 提交反馈
+            </button>
+
+            <div
+              style="
+                margin-top: 30px;
+                padding-top: 20px;
+                border-top: 1px dashed #eee;
+              "
+            >
+              <h5 style="font-size: 18px; margin-bottom: 15px; color: #222">
+                常见问题
+              </h5>
+              <div style="font-size: 15px; color: #555; line-height: 1.6">
+                <p>
+                  <strong style="color: #005ea6">Q：</strong>如何下载课程视频？
+                </p>
+                <p>
+                  <strong>A：</strong
+                  >本平台课程暂不支持下载，您可以在线观看学习。
+                </p>
+                <p style="margin-top: 10px">
+                  <strong style="color: #005ea6">Q：</strong
+                  >完成课程后会获得证书吗？
+                </p>
+                <p>
+                  <strong>A：</strong
+                  >完成全部课程学习并通过考核后，可申请电子版结业证书。
+                </p>
+                <p style="margin-top: 10px">
+                  <strong style="color: #005ea6">Q：</strong
+                  >完成课程后会获得证书吗？
+                </p>
+                <p>
+                  <strong>A：</strong
+                  >完成全部课程学习并通过考核后，可申请电子版结业证书。
+                </p>
+                <p style="margin-top: 10px">
+                  <strong style="color: #005ea6">Q：</strong
+                  >完成课程后会获得证书吗？
+                </p>
+                <p>
+                  <strong>A：</strong
+                  >完成全部课程学习并通过考核后，可申请电子版结业证书。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // 切换左侧标签页
+      function switchTab(tabId) {
+        // 切换标签按钮状态
+        const tabBtns = document.getElementsByClassName("tab-btn");
+        for (let btn of tabBtns) {
+          btn.classList.remove("active");
+        }
+        event.target.classList.add("active");
+
+        // 切换标签内容
+        const tabPanels = document.getElementsByClassName("tab-panel");
+        for (let panel of tabPanels) {
+          panel.classList.remove("active");
+        }
+        document.getElementById(tabId).classList.add("active");
+
+        // 更新标签指示器位置
+        // const tabNav = document.querySelector(".tab-nav");
+        // const activeBtn = document.querySelector(".tab-btn.active");
+        // tabNav.style.setProperty("--tab-width", `${activeBtn.offsetWidth}px`);
+        // tabNav.style.setProperty("--tab-left", `${activeBtn.offsetLeft}px`);
+        // tabNav.style.width = "var(--tab-width)";
+        // tabNav.style.left = "var(--tab-left)";
+      }
+
+      // 切换右侧侧边栏
+      function switchSideTab(panelId) {
+        // 切换侧边按钮状态
+        const sideBtns = document.getElementsByClassName("side-tab-btn");
+        for (let btn of sideBtns) {
+          btn.classList.remove("active");
+        }
+        event.target.classList.add("active");
+
+        // 切换侧边内容
+        const sidePanels = document.getElementsByClassName("side-panel");
+        for (let panel of sidePanels) {
+          panel.classList.remove("active");
+        }
+        document.getElementById(panelId).classList.add("active");
+      }
+
+      // 切换课程章节
+      function changeCourse(courseName) {
+        // 切换目录项状态
+        const catalogItems = document.getElementsByClassName("catalog-item");
+        for (let item of catalogItems) {
+          item.classList.remove("active");
+        }
+        event.currentTarget.classList.add("active");
+
+        // 更新课程标题（实际场景可替换视频源）
+        document.getElementById("courseTitle").textContent = courseName;
+
+        // 显示加载动画并模拟视频切换
+        const video = document.querySelector(".video-player");
+        video.style.opacity = "0.7";
+        video.style.filter = "blur(3px)";
+
+        setTimeout(() => {
+          video.style.opacity = "1";
+          video.style.filter = "none";
+          // 实际应用中这里会替换视频源
+          // video.src = newVideoSource;
+          // video.load();
+          // video.play();
+        }, 600);
+      }
+
+      // 视频倍速控制
+      const speedControl = document.getElementById("speedControl");
+      if (speedControl) {
+        speedControl.addEventListener("change", function () {
+          const video = document.querySelector(".video-player");
+          if (video) {
+            video.playbackRate = this.value;
+          }
+        });
+      }
+
+      // 星级评分
+      function setStar(num) {
+        const stars = document.getElementsByClassName("feedback-star");
+        for (let i = 0; i < stars.length; i++) {
+          if (i < num) {
+            stars[i].classList.add("active");
+          } else {
+            stars[i].classList.remove("active");
+          }
+        }
+      }
+
+      // 页面加载完成后初始化标签指示器位置
+      window.addEventListener("load", function () {
+        const tabNav = document.querySelector(".tab-nav");
+        const activeBtn = document.querySelector(".tab-btn.active");
+        if (tabNav && activeBtn) {
+          tabNav.style.width = `${activeBtn.offsetWidth}px`;
+          tabNav.style.left = `${activeBtn.offsetLeft}px`;
+        }
+      });
+    </script>
+    <script>
+      // 自动调整高度逻辑
+      function resetHeight() {
+        const container = document.body;
+        const height = container.scrollHeight;
+        
+        if (window.parent) {
+            window.parent.postMessage({
+                type: 'resize',
+                height: height + 20
+            }, '*');
+        }
+      }
+
+      // 监听内容变化
+      const resizeObserver = new ResizeObserver(entries => {
+        window.requestAnimationFrame(() => {
+            resetHeight();
+        });
+      });
+      resizeObserver.observe(document.body);
+      
+      // 初始加载触发
+      window.addEventListener('load', resetHeight);
+
+      // 监听来自父页面的消息
+      window.addEventListener('message', function(event) {
+        if (event.data && event.data.type === 'requestHeight') {
+            resetHeight();
+        }
+      });
+    </script>
+  </body>
+</html>

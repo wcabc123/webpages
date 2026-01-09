@@ -1,0 +1,960 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>课程库页面</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Microsoft Yahei", sans-serif;
+      }
+      .main-content {
+        flex: 1;
+        background: #f5f5f5;
+        max-width: 1400px;
+        margin: 10px auto;
+      }
+      .filter-bar {
+        background: white;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        /* border-bottom: 1px solid #ddd; */
+      }
+      .filter-item {
+        margin-bottom: 10px;
+      }
+      .filter-item span {
+        display: inline-block;
+        width: 80px;
+        font-weight: bold;
+      }
+      .filter-tag {
+        display: inline-block;
+        padding: 3px 8px;
+        margin-right: 8px;
+        cursor: pointer;
+      }
+      .filter-tag.active {
+        background: #ff4444;
+        color: white;
+        border-radius: 3px;
+      }
+      .filter-tag.expand {
+        color: #0066cc;
+      }
+      .search-bar {
+        margin: 0px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .search-bar input {
+        width: 200px;
+        height: 32px;
+        padding: 0 8px;
+        border: 1px solid #ddd;
+        border-radius: 3px 0 0 3px;
+      }
+      .search-bar button {
+        height: 32px;
+        width: 80px;
+        background: #ff4444;
+        border: none;
+        color: white;
+        border-radius: 0 3px 3px 0;
+        cursor: pointer;
+      }
+      .sort-bar {
+        text-align: right;
+      }
+      .sort-bar a {
+        color: #0066cc;
+        margin-left: 10px;
+        text-decoration: none;
+      }
+      .sort-bar a.active {
+        color: #ff4444;
+        font-weight: bold;
+      }
+      .course-list {
+        display: flex;
+        flex-wrap: wrap;
+        padding: 15px;
+        gap: 15px;
+        background: white;
+        border-radius: 12px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+      }
+      .course-card {
+        width: calc(25% - 12px);
+        border: 1px solid #ddd;
+        border-radius: 3px;
+        overflow: hidden;
+        transition: transform 0.3s, box-shadow 0.3s;
+      }
+      .course-card.column-layout {
+        width: calc(33.33% - 10px);
+      }
+      .course-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+      .course-img {
+        width: 100%;
+        height: 150px;
+        background-size: cover;
+        background-position: center;
+        position: relative;
+        cursor: pointer;
+      }
+      .course-status {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: #666;
+        color: white;
+        padding: 3px 8px;
+        border-radius: 3px;
+        font-size: 16px;
+      }
+      .course-status.learning {
+        background: #f57c00;
+      }
+      .course-status.unlearned {
+        background: #999;
+      }
+      .course-status.completed {
+        background: #00aa88;
+      }
+      .course-info {
+        padding: 10px;
+        font-size: 16px;
+      }
+      .course-title {
+        margin-bottom: 5px;
+        color: #333;
+        font-weight: bold;
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .course-teacher {
+        color: #666;
+        margin-bottom: 3px;
+      }
+      .course-data {
+        display: flex;
+        justify-content: space-between;
+        color: #999;
+      }
+      .no-result {
+        width: 100%;
+        text-align: center;
+        padding: 50px 0;
+        color: #999;
+        display: none;
+      }
+      /* ========== 分页 ========== */
+      .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        padding: 30px 0;
+      }
+
+      .page-btn,
+      .page-num {
+        padding: 10px 15px;
+        border: 1px solid #e5e5e5;
+        background: white;
+        color: #666;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 16px;
+      }
+
+      .page-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .page-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .page-num:hover:not(.active),
+      .page-btn:hover:not(:disabled) {
+        background: #f8f8f8;
+        border-color: #22518d;
+        color: #22518d;
+      }
+
+      .page-num.active {
+        background: linear-gradient(135deg, #22518d, #040974);
+        color: white;
+        border-color: #22518d;
+      }
+
+      .page-dots {
+        color: #999;
+        padding: 0 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="main-content">
+      <!-- 筛选栏 -->
+      <div class="filter-bar">
+        <!-- 课程类别 -->
+        <div class="filter-item">
+          <span>课程类别:</span>
+          <div class="filter-tag active" data-type="category" data-value="all">
+            全部
+          </div>
+          <div class="filter-tag" data-type="category" data-value="exhibition">
+            党的基本理论
+          </div>
+          <div class="filter-tag" data-type="category" data-value="20th">
+            “五史”
+          </div>
+          <div class="filter-tag" data-type="category" data-value="20th">
+            统一战线理论方针政策
+          </div>
+          <div class="filter-tag" data-type="category" data-value="20th">
+            中华文化
+          </div>
+          <div class="filter-tag" data-type="category" data-value="20th">
+            形势任务
+          </div>
+          <div class="filter-tag" data-type="category" data-value="20th">
+            当代中国与世界
+          </div>
+          <div class="filter-tag" data-type="category" data-value="20th">
+            能力素质
+          </div>
+        </div>
+        <!-- 搜索与排序栏 -->
+        <div class="search-bar" style="margin-top: 20px">
+          <div style="display: flex; align-items: center" gap="10px">
+            <span
+              style="
+                margin-right: 13px;
+                font-size: 18px;
+                font-weight: bold;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                font-style: italic;
+                letter-spacing: 1px;
+              "
+              >AI</span
+            >
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="AI智能搜索课程"
+              style="width: 300px; margin-right: 10px"
+            />
+            <button id="searchBtn">🔍 搜索</button>
+          </div>
+          <div class="sort-bar">
+            <a href="#" class="active" data-sort="latest">最新</a> |
+            <a href="#" data-sort="popular">最热</a> |
+            <a href="#" data-sort="all">所有课程</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 课程列表 -->
+      <div class="course-list" id="courseList">
+        <!-- 课程1 -->
+        <div
+          class="course-card"
+          onclick="window.location.href='course_playback.html'"
+          style="cursor: pointer"
+          data-status="learning"
+          data-category="exhibition"
+          data-classification="best"
+          data-teacher="冯永昌"
+          data-date="2025-03-28"
+          data-views="10476"
+          data-title="最佳课程：寻求最大公约数画出最大同心圆"
+        >
+          <div
+            class="course-img"
+            style="
+              background-image: url('../../../resource/image/show/n62357081logo.png');
+            "
+            onclick="showCourseDetail(this)"
+          >
+            <div class="course-status learning">学习中</div>
+          </div>
+          <div class="course-info">
+            <div class="course-title" onclick="showCourseDetail(this)">
+              最佳课程：寻求最大公约数画出最大同心圆
+            </div>
+            <div class="course-teacher">主讲人：冯永昌</div>
+            <div class="course-data">
+              <span>10476 次学习</span>
+              <span>2025-03-28</span>
+            </div>
+          </div>
+        </div>
+        <!-- 课程2 -->
+        <div
+          class="course-card"
+          onclick="window.location.href='course_playback.html'"
+          style="cursor: pointer"
+          data-status="learning"
+          data-category="20th"
+          data-classification="rejuvenation"
+          data-teacher="周婧"
+          data-date="2025-03-27"
+          data-views="3896"
+          data-title="优质课程：新时代统一战线中的知识分子问题"
+        >
+          <div
+            class="course-img"
+            style="
+              background-image: url('../../../resource/image/show/n62357091logo.png');
+            "
+            onclick="showCourseDetail(this)"
+          >
+            <div class="course-status learning">学习中</div>
+          </div>
+          <div class="course-info">
+            <div class="course-title" onclick="showCourseDetail(this)">
+              优质课程：新时代统一战线中的知识分子问题
+            </div>
+            <div class="course-teacher">主讲人：周婧</div>
+            <div class="course-data">
+              <span>3896 次学习</span>
+              <span>2025-03-27</span>
+            </div>
+          </div>
+        </div>
+        <!-- 课程3 -->
+        <div
+          class="course-card"
+          onclick="window.location.href='course_playback.html'"
+          style="cursor: pointer"
+          data-status="learning"
+          data-category="exhibition"
+          data-classification="popular"
+          data-teacher="王大勇"
+          data-date="2025-03-26"
+          data-views="2628"
+          data-title="优质课程：加强国际传播能力建设增强中国国际话语权"
+        >
+          <div
+            class="course-img"
+            style="
+              background-image: url('../../../resource/image/show/n62357041logo.png');
+            "
+            onclick="showCourseDetail(this)"
+          >
+            <div class="course-status learning">学习中</div>
+          </div>
+          <div class="course-info">
+            <div class="course-title" onclick="showCourseDetail(this)">
+              优质课程：加强国际传播能力建设增强中国国际话语权
+            </div>
+            <div class="course-teacher">主讲人：王大勇</div>
+            <div class="course-data">
+              <span>2628 次学习</span>
+              <span>2025-03-26</span>
+            </div>
+          </div>
+        </div>
+        <!-- 课程4 -->
+        <div
+          class="course-card"
+          onclick="window.location.href='course_playback.html'"
+          style="cursor: pointer"
+          data-status="unlearned"
+          data-category="20th"
+          data-classification="first"
+          data-teacher="常颖"
+          data-date="2025-03-25"
+          data-views="2650"
+          data-title="优质课程：习近平生态文明思想"
+        >
+          <div
+            class="course-img"
+            style="
+              background-image: url('../../../resource/image/show/n62357071logo.png');
+            "
+            onclick="showCourseDetail(this)"
+          >
+            <div class="course-status unlearned">未学习</div>
+          </div>
+          <div class="course-info">
+            <div class="course-title" onclick="showCourseDetail(this)">
+              优质课程：习近平生态文明思想
+            </div>
+            <div class="course-teacher">主讲人：常颖</div>
+            <div class="course-data">
+              <span>2650 次学习</span>
+              <span>2025-03-25</span>
+            </div>
+          </div>
+        </div>
+        <!-- 课程5 -->
+        <div
+          class="course-card"
+          onclick="window.location.href='course_playback.html'"
+          style="cursor: pointer"
+          data-status="unlearned"
+          data-category="exhibition"
+          data-classification="democratic"
+          data-teacher="江远"
+          data-date="2025-03-24"
+          data-views="1890"
+          data-title="优质课程：习近平外交思想"
+        >
+          <div
+            class="course-img"
+            style="
+              background-image: url('../../../resource/image/show/n62357031logo.png');
+            "
+            onclick="showCourseDetail(this)"
+          >
+            <div class="course-status unlearned">未学习</div>
+          </div>
+          <div class="course-info">
+            <div class="course-title" onclick="showCourseDetail(this)">
+              优质课程：习近平外交思想
+            </div>
+            <div class="course-teacher">主讲人：江远</div>
+            <div class="course-data">
+              <span>1890 次学习</span>
+              <span>2025-03-24</span>
+            </div>
+          </div>
+        </div>
+        <!-- 课程6 -->
+        <div
+          class="course-card"
+          onclick="window.location.href='course_playback.html'"
+          style="cursor: pointer"
+          data-status="completed"
+          data-category="20th"
+          data-classification="best"
+          data-teacher="赵泽琳"
+          data-date="2025-03-23"
+          data-views="4250"
+          data-title="优质课程：中国共产党领导是中国特色社会主义制度的最大优势"
+        >
+          <div
+            class="course-img"
+            style="
+              background-image: url('../../../resource/image/show/n62357021logo.png');
+            "
+            onclick="showCourseDetail(this)"
+          >
+            <div class="course-status completed">已学习</div>
+          </div>
+          <div class="course-info">
+            <div class="course-title" onclick="showCourseDetail(this)">
+              优质课程：中国共产党领导是中国特色社会主义制度的最大优势
+            </div>
+            <div class="course-teacher">主讲人：赵泽琳</div>
+            <div class="course-data">
+              <span>4250 次学习</span>
+              <span>2025-03-23</span>
+            </div>
+          </div>
+        </div>
+        <!-- 课程7 -->
+        <div
+          class="course-card"
+          onclick="window.location.href='course_playback.html'"
+          style="cursor: pointer"
+          data-status="unlearned"
+          data-category="exhibition"
+          data-classification="biweekly"
+          data-teacher="郭灵军"
+          data-date="2025-03-22"
+          data-views="1560"
+          data-title="优质课程：学习习近平文化思想"
+        >
+          <div
+            class="course-img"
+            style="
+              background-image: url('../../../resource/image/show/n62357051logo.png');
+            "
+            onclick="showCourseDetail(this)"
+          >
+            <div class="course-status unlearned">未学习</div>
+          </div>
+          <div class="course-info">
+            <div class="course-title" onclick="showCourseDetail(this)">
+              优质课程：学习习近平文化思想
+            </div>
+            <div class="course-teacher">主讲人：郭灵军</div>
+            <div class="course-data">
+              <span>1560 次学习</span>
+              <span>2025-03-22</span>
+            </div>
+          </div>
+        </div>
+        <!-- 课程8 -->
+        <div
+          class="course-card"
+          onclick="window.location.href='course_playback.html'"
+          style="cursor: pointer"
+          data-status="completed"
+          data-category="20th"
+          data-classification="popular"
+          data-teacher="于海腾"
+          data-date="2025-03-21"
+          data-views="3280"
+          data-title="优质课程：学习习近平总书记关于加强和改进人民政协工作的重要思想"
+        >
+          <div
+            class="course-img"
+            style="
+              background-image: url('../../../resource/image/show/n62357061logo.png');
+            "
+            onclick="showCourseDetail(this)"
+          >
+            <div class="course-status completed">已学习</div>
+          </div>
+          <div class="course-info">
+            <div class="course-title" onclick="showCourseDetail(this)">
+              优质课程：学习习近平总书记关于加强和改进人民政协工作的重要思想
+            </div>
+            <div class="course-teacher">主讲人：于海腾</div>
+            <div class="course-data">
+              <span>3280 次学习</span>
+              <span>2025-03-21</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 专栏列表 -->
+      <div class="course-list" id="columnList" style="display: none">
+        <!-- 专栏1 -->
+        <div class="course-card column-layout">
+          <div
+            class="course-img"
+            style="
+              background-image: url('../../../resource/image/show/n62357081logo.png');
+            "
+            onclick="showColumnDetail(this)"
+          >
+            <div class="course-status" style="background: #165dff">专栏</div>
+          </div>
+          <div class="course-info">
+            <div class="course-title" onclick="showColumnDetail(this)">
+              统战理论与实践专栏
+            </div>
+            <div class="course-teacher">主编：李明华教授</div>
+            <div class="course-data">
+              <span>12篇文章</span>
+              <span>8,542 次阅读</span>
+            </div>
+          </div>
+        </div>
+        <!-- 专栏2 -->
+        <div class="course-card column-layout">
+          <div
+            class="course-img"
+            style="
+              background-image: url('../../../resource/image/show/n62357091logo.png');
+            "
+            onclick="showColumnDetail(this)"
+          >
+            <div class="course-status" style="background: #165dff">专栏</div>
+          </div>
+          <div class="course-info">
+            <div class="course-title" onclick="showColumnDetail(this)">
+              党外知识分子工作研究
+            </div>
+            <div class="course-teacher">主编：张志远教授</div>
+            <div class="course-data">
+              <span>15篇文章</span>
+              <span>6,823 次阅读</span>
+            </div>
+          </div>
+        </div>
+        <!-- 专栏3 -->
+        <div class="course-card column-layout">
+          <div
+            class="course-img"
+            style="
+              background-image: url('../../../resource/image/show/n62357041logo.png');
+            "
+            onclick="showColumnDetail(this)"
+          >
+            <div class="course-status" style="background: #165dff">专栏</div>
+          </div>
+          <div class="course-info">
+            <div class="course-title" onclick="showColumnDetail(this)">
+              新时代统战工作创新
+            </div>
+            <div class="course-teacher">主编：王建国教授</div>
+            <div class="course-data">
+              <span>10篇文章</span>
+              <span>5,967 次阅读</span>
+            </div>
+          </div>
+        </div>
+        <!-- 专栏4 -->
+        <div class="course-card column-layout">
+          <div
+            class="course-img"
+            style="
+              background-image: url('../../../resource/image/show/n62357071logo.png');
+            "
+            onclick="showColumnDetail(this)"
+          >
+            <div class="course-status" style="background: #165dff">专栏</div>
+          </div>
+          <div class="course-info">
+            <div class="course-title" onclick="showColumnDetail(this)">
+              民族宗教工作前沿
+            </div>
+            <div class="course-teacher">主编：刘芳教授</div>
+            <div class="course-data">
+              <span>18篇文章</span>
+              <span>7,234 次阅读</span>
+            </div>
+          </div>
+        </div>
+        <!-- 专栏5 -->
+        <div class="course-card column-layout">
+          <div
+            class="course-img"
+            style="
+              background-image: url('../../../resource/image/show/n62357031logo.png');
+            "
+            onclick="showColumnDetail(this)"
+          >
+            <div class="course-status" style="background: #165dff">专栏</div>
+          </div>
+          <div class="course-info">
+            <div class="course-title" onclick="showColumnDetail(this)">
+              港澳台侨工作探索
+            </div>
+            <div class="course-teacher">主编：陈晓华教授</div>
+            <div class="course-data">
+              <span>14篇文章</span>
+              <span>6,458 次阅读</span>
+            </div>
+          </div>
+        </div>
+        <!-- 专栏6 -->
+        <div class="course-card column-layout">
+          <div
+            class="course-img"
+            style="
+              background-image: url('../../../resource/image/show/n62357021logo.png');
+            "
+            onclick="showColumnDetail(this)"
+          >
+            <div class="course-status" style="background: #165dff">专栏</div>
+          </div>
+          <div class="course-info">
+            <div class="course-title" onclick="showColumnDetail(this)">
+              统战历史人物研究
+            </div>
+            <div class="course-teacher">主编：赵文静教授</div>
+            <div class="course-data">
+              <span>20篇文章</span>
+              <span>9,156 次阅读</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 分页 -->
+      <div class="pagination">
+        <button class="page-btn" disabled>
+          <i class="fa fa-angle-left"></i>
+          上一页
+        </button>
+        <button class="page-num active">1</button>
+        <button class="page-num">2</button>
+        <button class="page-num">3</button>
+        <button class="page-num">4</button>
+        <button class="page-num">5</button>
+        <span class="page-dots">...</span>
+        <button class="page-num">28</button>
+        <button class="page-btn">
+          下一页
+          <i class="fa fa-angle-right"></i>
+        </button>
+      </div>
+
+      <div class="no-result" id="noResult">没有找到符合条件的知识</div>
+    </div>
+
+    <script>
+      // 筛选标签点击事件
+      document.querySelectorAll(".filter-tag:not(.expand)").forEach((tag) => {
+        tag.addEventListener("click", function () {
+          const type = this.getAttribute("data-type");
+          const value = this.getAttribute("data-value");
+
+          // 移除同类型标签的active类
+          document
+            .querySelectorAll(`.filter-tag[data-type="${type}"]`)
+            .forEach((t) => {
+              t.classList.remove("active");
+            });
+
+          // 给当前标签添加active类
+          this.classList.add("active");
+
+          // 如果点击的是专栏按钮，切换到专栏列表
+          if (type === "status" && value === "column") {
+            document.getElementById("courseList").style.display = "none";
+            document.getElementById("columnList").style.display = "flex";
+            document.getElementById("noResult").style.display = "none";
+          } else {
+            // 否则显示课程列表
+            document.getElementById("courseList").style.display = "flex";
+            document.getElementById("columnList").style.display = "none";
+            // 执行筛选
+            filterCourses();
+          }
+        });
+      });
+
+      // 展开/收起标签点击事件
+      document.querySelectorAll(".filter-tag.expand").forEach((tag) => {
+        tag.addEventListener("click", function () {
+          const type = this.getAttribute("data-type");
+          const text = this.textContent.trim();
+
+          // 切换展开/收起状态
+          if (text.includes("展开")) {
+            this.textContent = "收起 ▼";
+            // 这里可以添加显示更多标签的逻辑
+          } else {
+            this.textContent = "展开 ▶";
+            // 这里可以添加隐藏部分标签的逻辑
+          }
+        });
+      });
+
+      // 搜索功能
+      document
+        .getElementById("searchBtn")
+        .addEventListener("click", function () {
+          filterCourses();
+        });
+
+      // 回车键搜索
+      document
+        .getElementById("searchInput")
+        .addEventListener("keyup", function (e) {
+          if (e.key === "Enter") {
+            filterCourses();
+          }
+        });
+
+      // 排序功能
+      document.querySelectorAll(".sort-bar a").forEach((link) => {
+        link.addEventListener("click", function (e) {
+          e.preventDefault();
+
+          // 移除所有排序链接的active类
+          document.querySelectorAll(".sort-bar a").forEach((a) => {
+            a.classList.remove("active");
+          });
+
+          // 给当前点击的链接添加active类
+          this.classList.add("active");
+
+          // 执行筛选和排序
+          filterCourses();
+        });
+      });
+
+      // 筛选和排序课程
+      function filterCourses() {
+        const status = document
+          .querySelector('.filter-tag[data-type="status"].active')
+          .getAttribute("data-value");
+        const category = document
+          .querySelector('.filter-tag[data-type="category"].active')
+          .getAttribute("data-value");
+        const classification = document
+          .querySelector('.filter-tag[data-type="classification"].active')
+          .getAttribute("data-value");
+        const teacher = document
+          .querySelector('.filter-tag[data-type="teacher"].active')
+          .getAttribute("data-value");
+        const searchText = document
+          .getElementById("searchInput")
+          .value.toLowerCase();
+        const sortType = document
+          .querySelector(".sort-bar a.active")
+          .getAttribute("data-sort");
+
+        const courses = document.querySelectorAll(".course-card");
+        let visibleCount = 0;
+
+        // 筛选课程
+        courses.forEach((course) => {
+          const courseStatus = course.getAttribute("data-status");
+          const courseCategory = course.getAttribute("data-category");
+          const courseClassification = course.getAttribute(
+            "data-classification"
+          );
+          const courseTeacher = course.getAttribute("data-teacher");
+          const courseTitle = course.getAttribute("data-title").toLowerCase();
+
+          // 检查是否符合所有筛选条件
+          const statusMatch = status === "all" || courseStatus === status;
+          const categoryMatch =
+            category === "all" || courseCategory === category;
+          const classificationMatch =
+            classification === "all" || courseClassification === classification;
+          const teacherMatch = teacher === "all" || courseTeacher === teacher;
+          const searchMatch =
+            searchText === "" || courseTitle.includes(searchText);
+
+          // 如果所有条件都满足，则显示课程，否则隐藏
+          if (
+            statusMatch &&
+            categoryMatch &&
+            classificationMatch &&
+            teacherMatch &&
+            searchMatch
+          ) {
+            course.style.display = "block";
+            visibleCount++;
+          } else {
+            course.style.display = "none";
+          }
+        });
+
+        // 排序可见课程
+        if (visibleCount > 0) {
+          sortCourses(sortType);
+          document.getElementById("noResult").style.display = "none";
+        } else {
+          document.getElementById("noResult").style.display = "block";
+        }
+      }
+
+      // 排序课程
+      function sortCourses(sortType) {
+        const courseList = document.getElementById("courseList");
+        const courses = Array.from(
+          courseList.querySelectorAll(
+            '.course-card:not([style*="display: none"])'
+          )
+        );
+
+        // 根据排序类型排序
+        switch (sortType) {
+          case "latest":
+            // 按日期排序（最新在前）
+            courses.sort((a, b) => {
+              const dateA = new Date(a.getAttribute("data-date"));
+              const dateB = new Date(b.getAttribute("data-date"));
+              return dateB - dateA;
+            });
+            break;
+          case "popular":
+            // 按观看次数排序（最多在前）
+            courses.sort((a, b) => {
+              const viewsA = parseInt(a.getAttribute("data-views"));
+              const viewsB = parseInt(b.getAttribute("data-views"));
+              return viewsB - viewsA;
+            });
+            break;
+          case "all":
+          default:
+            // 默认排序（不改变顺序）
+            break;
+        }
+
+        // 重新排列课程
+        courses.forEach((course) => {
+          courseList.appendChild(course);
+        });
+      }
+
+      // 显示课程详情
+      function showCourseDetail(element) {
+        // 找到最接近的课程卡片元素
+        const courseCard = element.closest(".course-card");
+        const courseTitle = courseCard.getAttribute("data-title");
+        const courseTeacher = courseCard.getAttribute("data-teacher");
+
+        // alert(
+        //   `课程名称：${courseTitle}\n主讲人：${courseTeacher}\n\n课程详情页面将在这里打开`
+        // );
+        // 实际应用中，这里可以跳转到课程详情页
+        // window.location.href = `course-detail.html?id=${courseId}`;
+      }
+
+      // 显示专栏详情
+      function showColumnDetail(element) {
+        const courseCard = element.closest(".course-card");
+        const columnTitle =
+          courseCard.querySelector(".course-title").textContent;
+        const columnEditor =
+          courseCard.querySelector(".course-teacher").textContent;
+
+        // alert(
+        //   `专栏名称：${columnTitle}\n${columnEditor}\n\n专栏详情页面将在这里打开`
+        // );
+        // 实际应用中，这里可以跳转到专栏详情页
+        // window.location.href = `column-detail.html?id=${columnId}`;
+      }
+          // 自动调整高度逻辑
+      function resetHeight() {
+        const height = Math.max(
+            document.body.scrollHeight,
+            document.documentElement.scrollHeight,
+            document.body.offsetHeight,
+            document.documentElement.offsetHeight
+        );
+        
+        if (window.parent) {
+            window.parent.postMessage({
+                type: 'resize',
+                height: height + 20
+            }, '*');
+        }
+      }
+
+      // 监听内容变化
+      const resizeObserver = new ResizeObserver(entries => {
+        window.requestAnimationFrame(() => {
+            resetHeight();
+        });
+      });
+      resizeObserver.observe(document.body);
+      
+      // 初始加载触发
+      window.addEventListener('load', resetHeight);
+
+      // 监听来自父页面的消息
+      window.addEventListener('message', function(event) {
+        if (event.data && event.data.type === 'requestHeight') {
+            resetHeight();
+        }
+      });
+    </script>
+  </body>
+</html>
+

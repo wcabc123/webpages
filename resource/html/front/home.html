@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+  <head>
+    <!-- META SECTION -->
+    <title>全国统一战线网络学习平台</title>
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta content="always" name="referrer" />
+    <meta name="theme-color" content="#22518d" />
+    <link rel="icon" href="../../../../favicon.ico" type="image/x-icon" />
+    <!-- END META SECTION -->
+
+    <!-- CSS INCLUDE -->
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="../../../defaults/css/united-front/united-front-home.css"
+    />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="../../../defaults/css/common/mcustomscrollbar/jquery.mCustomScrollbar.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/swiper@8/swiper-bundle.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+    />
+    <!-- EOF CSS INCLUDE -->
+    <style>
+      /* 防止 iframe 自动调整高度时的死循环 */
+      .uf-home-page {
+        min-height: auto !important;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="uf-home-page">
+
+      <!-- 主体内容 -->
+      <main class="uf-main">
+        <!-- 内容区域 -->
+        <div class="content-container">
+          <!-- 统战要闻 -->
+          <div>
+            <section class="news-section section-block">
+              <style>
+                /* 重要资讯轮播区域样式 */
+                .news-swiper-wrapper {
+                  position: relative;
+                  border-radius: 12px;
+                  overflow: hidden;
+                  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+                  /* margin-bottom: 25px; */
+                  transition: box-shadow 0.3s ease;
+                  height: 100%;
+                }
+
+                .news-swiper-wrapper:hover {
+                  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+                }
+
+                .news-swiper {
+                  width: 100%;
+                  height: 100%;
+                }
+                
+                .news-swiper .swiper-wrapper {
+                  height: 100%;
+                }
+
+                .news-swiper .swiper-slide {
+                  position: relative;
+                  overflow: hidden;
+                  height: 100%;
+                }
+
+                .news-swiper .swiper-slide a {
+                  display: block;
+                  width: 100%;
+                  height: 100%;
+                  text-decoration: none;
+                }
+
+                .news-image-cover {
+                  position: relative;
+                  width: 100%;
+                  height: 100%;
+                  overflow: hidden;
+                  background: #f8f8f8;
+                }
+
+                .news-image-cover img {
+                  width: 100%;
+                  height: 100%;
+                  object-fit: cover;
+                  display: block;
+                  transition: transform 0.6s
+                    cubic-bezier(0.25, 0.46, 0.45, 0.94);
+                }
+
+                .news-swiper .swiper-slide:hover .news-image-cover img {
+                  transform: scale(1.08);
+                }
+
+                .news-swiper-mask {
+                  position: absolute;
+                  bottom: 0;
+                  left: 0;
+                  right: 0;
+                  top: 70%;
+                  /* 从顶部70%位置开始（即底部30%区域） */
+                  background: linear-gradient(
+                    to top,
+                    rgba(0, 0, 0, 0.8) 0%,
+                    rgba(0, 0, 0, 0) 100% /* 渐变只覆盖底部30% */
+                  );
+                  display: flex;
+                  align-items: flex-end;
+                  padding: 40px 30px;
+                  box-sizing: border-box;
+                }
+
+                .news-swiper-title {
+                  color: #ffffff;
+                  font-size: 22px;
+                  font-weight: 600;
+                  line-height: 1.4;
+                  margin: 0;
+                  max-height: 100px;
+                  overflow: hidden;
+                  display: -webkit-box;
+                  -webkit-line-clamp: 3;
+                  -webkit-box-orient: vertical;
+                  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+                  transition: transform 0.3s ease;
+                }
+
+                .news-swiper .swiper-slide:hover .news-swiper-title {
+                  transform: translateY(-5px);
+                }
+
+                /* 分页指示器优化 - 右下角 */
+                .news-swiper .swiper-pagination {
+                  bottom: 20px !important;
+                  right: 20px !important;
+                  /* 靠右对齐 */
+                  left: auto !important;
+                  /* 重置左侧定位 */
+                  display: flex;
+                  justify-content: flex-end;
+                  /* 右对齐 */
+                  gap: 8px;
+                  width: auto;
+                  /* 自适应宽度 */
+                  padding-right: 10px;
+                  /* 可选：增加右侧内边距 */
+                }
+
+                .news-swiper .swiper-pagination-bullet {
+                  background: rgba(255, 255, 255, 0.5);
+                  opacity: 1;
+                  width: 10px;
+                  height: 10px;
+                  border-radius: 50%;
+                  transition: all 0.3s ease;
+                }
+
+                .news-swiper .swiper-pagination-bullet-active {
+                  background: #ffffff;
+                  width: 10px;
+                  border-radius: 5px;
+                }
+
+                /* 自定义导航箭头样式 */
+                .news-swiper .swiper-button-prev::after,
+                .news-swiper .swiper-button-next::after {
+                  content: "" !important;
+                  /* 清空默认箭头内容 */
+                }
+
+                /* 隐藏Swiper默认SVG箭头图标 */
+                .news-swiper .swiper-navigation-icon,
+                .news-swiper .swiper-button-prev svg,
+                .news-swiper .swiper-button-next svg {
+                  display: none !important;
+                }
+
+                /* 新闻列表样式优化 */
+                .news-list-wrapper {
+                  background: #ffffff;
+                  border-radius: 12px;
+                  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+                  overflow: hidden;
+                  width: 480px;
+                }
+              </style>
+
+              <div style="display: flex; height: 400px; width: 100%">
+                <!-- 轮播区域 -->
+                <div class="news-swiper-wrapper" style="width: 65%">
+                  <div class="news-swiper swiper-container">
+                    <div class="swiper-wrapper">
+                      <div class="swiper-slide">
+                        <a href="#">
+                          <div class="news-image-cover">
+                            <img
+                              src="../../../resource/image/show/898.jpg"
+                              alt="二十届中央纪委三次全会精神解读"
+                            />
+                          </div>
+                          <div class="news-swiper-mask">
+                            <h2 class="news-swiper-title">
+                              二十届中央纪委三次全会精神解读
+                            </h2>
+                          </div>
+                        </a>
+                      </div>
+                      <div class="swiper-slide">
+                        <a href="#">
+                          <div class="news-image-cover">
+                            <img
+                              src="http://cdn-zwy.gwypx.com.cn/uploads/001.001.A06/2025/11/6/047c3ab4-0412-4162-8664-948bf3c97db2.png"
+                              alt="认真学习贯彻习近平文化思想专栏"
+                            />
+                          </div>
+                          <div class="news-swiper-mask">
+                            <h2 class="news-swiper-title">
+                              认真学习贯彻习近平文化思想专栏
+                            </h2>
+                          </div>
+                        </a>
+                      </div>
+                      <div class="swiper-slide">
+                        <a href="#">
+                          <div class="news-image-cover">
+                            <img
+                              src="http://cdn-zwy.gwypx.com.cn/uploads/001.001.A06/2025/7/23/fdfa0f6a-3e5f-4a10-8dd9-cf3662afe9ba.png"
+                              alt="加强政治训练提高政治能力专栏"
+                            />
+                          </div>
+                          <div class="news-swiper-mask">
+                            <h2 class="news-swiper-title">
+                              加强政治训练提高政治能力专栏
+                            </h2>
+                          </div>
+                        </a>
+                      </div>
+                      <div class="swiper-slide">
+                        <a href="#">
+                          <div class="news-image-cover">
+                            <img
+                              src="http://cdn-zwy.gwypx.com.cn/uploads/001.001.A06/2025/6/13/c05779f9-1856-4e92-8507-02ab41cefb58.png"
+                              alt="党的二十届三中全会精神解读专栏"
+                            />
+                          </div>
+                          <div class="news-swiper-mask">
+                            <h2 class="news-swiper-title">
+                              党的二十届三中全会精神解读专栏
+                            </h2>
+                          </div>
+                        </a>
+                      </div>
+                      <div class="swiper-slide">
+                        <a href="#">
+                          <div class="news-image-cover">
+                            <img
+                              src="http://cdn-zwy.gwypx.com.cn/uploads/001.001.A06/2025/6/13/6a4c15d8-cb50-449c-9336-db37e2e49f47.jpg"
+                              alt="文史撷英中华优秀传统文化精品课程专栏"
+                            />
+                          </div>
+                          <div class="news-swiper-mask">
+                            <h2 class="news-swiper-title">
+                              "文史撷英"中华优秀传统文化精品课程专栏
+                            </h2>
+                          </div>
+                        </a>
+                      </div>
+                    </div>
+                    <div class="swiper-pagination"></div>
+                  </div>
+                </div>
+
+                <!-- 左侧列表区域（优化后：问卷显名称+400px宽+紧凑布局） -->
+                <div class="news-list-wrapper" style="margin: auto">
+                  <!-- 统战要闻板块 -->
+                  <div style="width: 90%; margin-left: 20px">
+                    <!-- 板块标题栏 -->
+                    <div
+                      style="
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        /* margin-bottom: 12px; */
+                        border-bottom: 2px solid #c8102e;
+                      "
+                    >
+                      <div>
+                        <span
+                          style="
+                            color: #c8102e;
+                            font-size: 25px;
+                            font-weight: 700;
+                            margin-right: 15px;
+                          "
+                          >统战要闻</span
+                        >
+                      </div>
+                      <a
+                        href="#"
+                        style="
+                          color: #666;
+                          font-size: 18px;
+                          text-decoration: none;
+                        "
+                        >更多 ></a
+                      >
+                    </div>
+
+                    <!-- 要闻列表 -->
+                    <ul style="list-style: none; padding: 0">
+                      <li
+                        style="
+                          padding: 8px 0;
+                          border-bottom: 1px solid #eee;
+                          line-height: 1.6;
+                        "
+                      >
+                        <span
+                          style="
+                            display: inline-block;
+                            width: 6px;
+                            height: 6px;
+                            background-color: #c8102e;
+                            border-radius: 50%;
+                            margin-right: 8px;
+                            vertical-align: middle;
+                          "
+                        ></span>
+                        <a
+                          href="#"
+                          style="
+                            color: #333;
+                            text-decoration: none;
+                            font-size: 18px;
+                          "
+                          >中国光彩事业促进会第七次会员代表大会在京召开</a
+                        >
+                      </li>
+                      <li
+                        style="
+                          padding: 8px 0;
+                          border-bottom: 1px solid #eee;
+                          line-height: 1.6;
+                        "
+                      >
+                        <span
+                          style="
+                            display: inline-block;
+                            width: 6px;
+                            height: 6px;
+                            background-color: #c8102e;
+                            border-radius: 50%;
+                            margin-right: 8px;
+                            vertical-align: middle;
+                          "
+                        ></span>
+                        <a
+                          href="#"
+                          style="
+                            color: #333;
+                            text-decoration: none;
+                            font-size: 18px;
+                          "
+                          >庆祝中国民主促进会成立80周年大会举行</a
+                        >
+                      </li>
+                      <li style="padding: 8px 0; line-height: 1.6">
+                        <span
+                          style="
+                            display: inline-block;
+                            width: 6px;
+                            height: 6px;
+                            background-color: #c8102e;
+                            border-radius: 50%;
+                            margin-right: 8px;
+                            vertical-align: middle;
+                          "
+                        ></span>
+                        <a
+                          href="#"
+                          style="
+                            color: #333;
+                            text-decoration: none;
+                            font-size: 18px;
+                          "
+                          >李干杰在贵州调研时强调 提升定点帮扶工作质效</a
+                        >
+                      </li>
+                    </ul>
+                  </div>
+                  <div style="width: 400px; margin: 20px">
+                    <!-- 板块标题栏 -->
+                    <div
+                      style="
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        /* margin-bottom: 12px; */
+                        border-bottom: 2px solid #c8102e;
+                      "
+                    >
+                      <h3
+                        style="
+                          color: #c8102e;
+                          font-size: 25px;
+                          font-weight: 700;
+                        "
+                      >
+                        问卷调查
+                      </h3>
+                      <a
+                        href="#"
+                        style="
+                          color: #666;
+                          font-size: 18px;
+                          text-decoration: none;
+                        "
+                        >更多 ></a
+                      >
+                    </div>
+                    <ul style="list-style: none; padding: 0">
+                      <li
+                        style="
+                          padding: 8px 0;
+                          border-bottom: 1px solid #eee;
+                          line-height: 1.6;
+                        "
+                      >
+                        <span
+                          style="
+                            display: inline-block;
+                            width: 6px;
+                            height: 6px;
+                            background-color: #c8102e;
+                            border-radius: 50%;
+                            margin-right: 8px;
+                            vertical-align: middle;
+                          "
+                        ></span
+                        ><a
+                          href="#"
+                          style="
+                            color: #333;
+                            text-decoration: none;
+                            font-size: 18px;
+                          "
+                          >2025年统战工作服务满意度调查问卷</a
+                        >
+                      </li>
+                      <li
+                        style="
+                          padding: 8px 0;
+                          border-bottom: 1px solid #eee;
+                          line-height: 1.6;
+                        "
+                      >
+                        <span
+                          style="
+                            display: inline-block;
+                            width: 6px;
+                            height: 6px;
+                            background-color: #c8102e;
+                            border-radius: 50%;
+                            margin-right: 8px;
+                            vertical-align: middle;
+                          "
+                        ></span
+                        ><a
+                          href="#"
+                          style="
+                            color: #333;
+                            text-decoration: none;
+                            font-size: 18px;
+                          "
+                          >青年统战对象职业发展与政策需求调研问卷</a
+                        >
+                      </li>
+                      <li
+                        style="
+                          padding: 8px 0;
+                          border-bottom: 1px solid #eee;
+                          line-height: 1.6;
+                        "
+                      >
+                        <span
+                          style="
+                            display: inline-block;
+                            width: 6px;
+                            height: 6px;
+                            background-color: #c8102e;
+                            border-radius: 50%;
+                            margin-right: 8px;
+                            vertical-align: middle;
+                          "
+                        ></span
+                        ><a
+                          href="#"
+                          style="
+                            color: #333;
+                            text-decoration: none;
+                            font-size: 18px;
+                          "
+                          >中华优秀传统文化传承与统战工作融合调研问卷</a
+                        >
+                      </li>
+                      <!-- <li style="padding: 8px 0; line-height: 1.6">
+                      <span
+                        style="
+                          display: inline-block;
+                          width: 6px;
+                          height: 6px;
+                          background-color: #c8102e;
+                          border-radius: 50%;
+                          margin-right: 8px;
+                          vertical-align: middle;
+                        "
+                      ></span
+                      ><a
+                        href="#"
+                        style="
+                          color: #333;
+                          text-decoration: none;
+                          font-size: 18px;
+                        "
+                        >统战网络服务平台使用体验与优化建议问卷</a
+                      >
+                    </li> -->
+                    </ul>
+                  </div>
+                  <style>
+                    /* 基础重置 */
+                    * {
+                      margin: 0;
+                      padding: 0;
+                      box-sizing: border-box;
+                    }
+                    body {
+                      font-family: "微软雅黑", "宋体", sans-serif;
+                      color: #333;
+                    }
+                  </style>
+                </div>
+              </div>
+            </section>
+            <script src="https://unpkg.com/swiper@8/swiper-bundle.min.js"></script>
+            <script>
+              // 重要资讯轮播初始化
+              document.addEventListener("DOMContentLoaded", function () {
+                var newsSwiper = new Swiper(".news-swiper", {
+                  loop: true,
+                  autoplay: {
+                    delay: 4000,
+                    disableOnInteraction: false,
+                    pauseOnMouseEnter: true,
+                  },
+                  pagination: {
+                    el: ".news-swiper .swiper-pagination",
+                    clickable: true,
+                  },
+                  slidesPerView: 1,
+                  spaceBetween: 0,
+                  effect: "slide",
+                  speed: 800,
+                  observer: true,
+                  observeParents: true,
+                });
+              });
+            </script>
+          </div>
+
+          <!-- 网络专题班 -->
+          <section class="special-class-section section-block">
+            <style>
+              .special-class-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+              }
+
+              .class-card {
+                background: white;
+                border-radius: 10px;
+                overflow: hidden;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+                transition: all 0.3s ease;
+              }
+
+              .class-card:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+              }
+
+              .img-wrap {
+                width: 100%;
+                height: 200px;
+                overflow: hidden;
+              }
+
+              .img-wrap img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transition: transform 0.5s ease;
+              }
+
+              .class-card:hover .img-wrap img {
+                transform: scale(1.05);
+              }
+
+              .content-wrap-info {
+                padding: 5px;
+              }
+
+              .detail-link {
+                display: block;
+                text-align: right;
+                color: #c8102e;
+                font-weight: 500;
+                text-decoration: none;
+                margin-bottom: 5px;
+                transition: color 0.3s ease;
+              }
+
+              .detail-link:hover {
+                color: #c8102e;
+              }
+
+              .class-info-row {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 12px;
+                font-size: 16px;
+              }
+
+              .class-info-item {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                color: #666;
+              }
+
+              .class-info-item i {
+                color: #c8102e;
+                font-size: 18px;
+              }
+
+              .class-hours {
+                color: #333;
+              }
+
+              .class-hours em {
+                font-weight: bold;
+                color: #c8102e;
+                font-style: normal;
+              }
+
+              @media (max-width: 992px) {
+                .special-class-grid {
+                  grid-template-columns: repeat(2, 1fr);
+                }
+              }
+
+              @media (max-width: 576px) {
+                .special-class-grid {
+                  grid-template-columns: 1fr;
+                }
+              }
+            </style>
+
+            <div class="section-header">
+              <h2 class="section-title">
+                <span class="title-icon" style="color: #c8102e"></span>
+                网络专题班
+              </h2>
+              <a href="#" class="more-link"
+                >更多 <i class="fa fa-angle-right"></i
+              ></a>
+            </div>
+
+            <div class="special-class-grid">
+              <div class="class-card">
+                <div class="img-wrap scale-image-parent">
+                  <img
+                    data-v-0615d419=""
+                    src="https://cdn-zwy.gwypx.com.cn/uploads/clazzManager/a86d8cb709e642379cc3e4b27b1a2d38.jpg"
+                    class="common-lt-image-wrap"
+                    alt="专题班封面"
+                    style="object-fit: cover"
+                  />
+                </div>
+                <div class="content-wrap-info">
+                  <div class="class-info-row">
+                    <div class="class-info-item">
+                      <i class="fa fa-calendar-check-o"></i>
+                      <span>开班：2022-11-21</span>
+                    </div>
+                    <div class="class-info-item">
+                      <i class="fa fa-calendar-times-o"></i>
+                      <span>结束：2023-06-30</span>
+                    </div>
+                  </div>
+
+                  <div class="class-info-row class-hours">
+                    <div class="class-info-item">
+                      <i class="fa fa-book"></i>
+                      <span>必修：<em data-v-0615d419="">18</em> 学时</span>
+                    </div>
+                    <div class="class-info-item">
+                      <i class="fa fa-book-open"></i>
+                      <span>选修：<em data-v-0615d419="">0</em> 学时</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="class-card">
+                <div class="img-wrap scale-image-parent">
+                  <img
+                    data-v-0615d419=""
+                    src="https://cdn-zwy.gwypx.com.cn/uploads/clazzManager/a0fe1781ce5a48af8dc586730af9b6fc.jpg"
+                    class="common-lt-image-wrap"
+                    alt="专题班封面"
+                    style="object-fit: cover"
+                  />
+                </div>
+                <div class="content-wrap-info">
+                  <div class="class-info-row">
+                    <div class="class-info-item">
+                      <i class="fa fa-calendar-check-o"></i>
+                      <span>开班：2021-03-15</span>
+                    </div>
+                    <div class="class-info-item">
+                      <i class="fa fa-calendar-times-o"></i>
+                      <span>结束：2021-06-22</span>
+                    </div>
+                  </div>
+
+                  <div class="class-info-row class-hours">
+                    <div class="class-info-item">
+                      <i class="fa fa-book"></i>
+                      <span>必修：<em data-v-0615d419="">24.5</em> 学时</span>
+                    </div>
+                    <div class="class-info-item">
+                      <i class="fa fa-book-open"></i>
+                      <span>选修：<em data-v-0615d419="">0</em> 学时</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="class-card">
+                <div class="img-wrap scale-image-parent">
+                  <img
+                    data-v-0615d419=""
+                    src="https://cdn-zwy.gwypx.com.cn/uploads/clazzManager/a0f6d083f1d4437fb9b2fe9a71f95165.jpg"
+                    class="common-lt-image-wrap"
+                    alt="专题班封面"
+                    style="object-fit: cover"
+                  />
+                </div>
+                <div class="content-wrap-info">
+                  <div class="class-info-row">
+                    <div class="class-info-item">
+                      <i class="fa fa-calendar-check-o"></i>
+                      <span>开班：2020-08-17</span>
+                    </div>
+                    <div class="class-info-item">
+                      <i class="fa fa-calendar-times-o"></i>
+                      <span>结束：2020-09-30</span>
+                    </div>
+                  </div>
+
+                  <div class="class-info-row class-hours">
+                    <div class="class-info-item">
+                      <i class="fa fa-book"></i>
+                      <span>必修：<em data-v-0615d419="">9</em> 学时</span>
+                    </div>
+                    <div class="class-info-item">
+                      <i class="fa fa-book-open"></i>
+                      <span>选修：<em data-v-0615d419="">5</em> 学时</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="class-card">
+                <div class="img-wrap scale-image-parent">
+                  <img
+                    data-v-0615d419=""
+                    src="https://cdn-zwy.gwypx.com.cn/uploads/clazzManager/67aa6965cbda46538d24ba03c50944de.jpg"
+                    class="common-lt-image-wrap"
+                    alt="专题班封面"
+                    style="object-fit: cover"
+                  />
+                </div>
+                <div class="content-wrap-info">
+                  <div class="class-info-row">
+                    <div class="class-info-item">
+                      <i class="fa fa-calendar-check-o"></i>
+                      <span>开班：2019-11-25</span>
+                    </div>
+                    <div class="class-info-item">
+                      <i class="fa fa-calendar-times-o"></i>
+                      <span>结束：2020-01-20</span>
+                    </div>
+                  </div>
+
+                  <div class="class-info-row class-hours">
+                    <div class="class-info-item">
+                      <i class="fa fa-book"></i>
+                      <span>必修：<em data-v-0615d419="">15</em> 学时</span>
+                    </div>
+                    <div class="class-info-item">
+                      <i class="fa fa-book-open"></i>
+                      <span>选修：<em data-v-0615d419="">3</em> 学时</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="class-card">
+                <div class="img-wrap scale-image-parent">
+                  <img
+                    data-v-0615d419=""
+                    src="https://cdn-zwy.gwypx.com.cn/uploads/clazzManager/78.png"
+                    class="common-lt-image-wrap"
+                    alt="专题班封面"
+                    style="object-fit: cover"
+                  />
+                </div>
+                <div class="content-wrap-info">
+                  <div class="class-info-row">
+                    <div class="class-info-item">
+                      <i class="fa fa-calendar-check-o"></i>
+                      <span>开班：2018-11-29</span>
+                    </div>
+                    <div class="class-info-item">
+                      <i class="fa fa-calendar-times-o"></i>
+                      <span>结束：2019-03-22</span>
+                    </div>
+                  </div>
+
+                  <div class="class-info-row class-hours">
+                    <div class="class-info-item">
+                      <i class="fa fa-book"></i>
+                      <span>必修：<em data-v-0615d419="">7</em> 学时</span>
+                    </div>
+                    <div class="class-info-item">
+                      <i class="fa fa-book-open"></i>
+                      <span>选修：<em data-v-0615d419="">10.5</em> 学时</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="class-card">
+                <div class="img-wrap scale-image-parent">
+                  <img
+                    data-v-0615d419=""
+                    src="https://cdn-zwy.gwypx.com.cn/uploads/clazzManager/554fb9ac30a741b4a130f49506dd5913.jpg"
+                    class="common-lt-image-wrap"
+                    alt="专题班封面"
+                    style="object-fit: cover"
+                  />
+                </div>
+                <div class="content-wrap-info">
+                  <div class="class-info-row">
+                    <div class="class-info-item">
+                      <i class="fa fa-calendar-check-o"></i>
+                      <span>开班：2018-11-29</span>
+                    </div>
+                    <div class="class-info-item">
+                      <i class="fa fa-calendar-times-o"></i>
+                      <span>结束：2019-03-22</span>
+                    </div>
+                  </div>
+
+                  <div class="class-info-row class-hours">
+                    <div class="class-info-item">
+                      <i class="fa fa-book"></i>
+                      <span>必修：<em data-v-0615d419="">6</em> 学时</span>
+                    </div>
+                    <div class="class-info-item">
+                      <i class="fa fa-book-open"></i>
+                      <span>选修：<em data-v-0615d419="">0</em> 学时</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 推荐课程 -->
+          <div>
+            <!-- 推荐课程 -->
+            <section class="recommend-section section-block">
+              <style>
+                .category-tabs {
+                  display: flex;
+                  gap: 15px;
+                  margin-right: 30px;
+                }
+
+                .tab-item {
+                  padding: 8px 20px;
+                  background: #f8f8f8;
+                  border-radius: 20px;
+                  color: #666;
+                  cursor: pointer;
+                  transition: all 0.3s ease;
+                  font-size: 16px;
+                }
+
+                .tab-item.active {
+                  background: #c8102e;
+                  color: white;
+                  font-weight: 500;
+                }
+
+                .course-grid {
+                  display: grid;
+                  grid-template-columns: repeat(4, 1fr);
+                  gap: 5px;
+                }
+
+                .course-card {
+                  background: white;
+                  border-radius: 8px;
+                  overflow: hidden;
+                  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+                  transition: transform 0.3s ease, box-shadow 0.3s ease;
+                }
+
+                .course-card:hover {
+                  transform: translateY(-5px);
+                  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+                }
+
+                .ke-content {
+                  padding: 5px;
+                }
+
+                .ke-content img {
+                  width: 100%;
+                  height: 100%;
+                  object-fit: cover !important;
+                  border-radius: 6px;
+                  margin-bottom: 5px;
+                }
+
+                .title {
+                  font-size: 16px;
+                  font-weight: 500;
+                  margin-bottom: 5px;
+                  line-height: 1.4;
+                  /* height: 45px; */
+                  overflow: hidden;
+                  display: -webkit-box;
+                  -webkit-line-clamp: 2;
+                  -webkit-box-orient: vertical;
+                }
+
+                .news {
+                  display: flex;
+                  flex-direction: column;
+                  gap: 6px;
+                  margin-bottom: 5px;
+                  font-size: 15px;
+                }
+
+                .news span:first-child {
+                  color: #c8102e;
+                  font-weight: 500;
+                }
+
+                .teacher {
+                  color: #666;
+                  display: flex;
+                  align-items: center;
+                  gap: 5px;
+                }
+
+                .teacher:before {
+                  content: "";
+                  display: inline-block;
+                  width: 1px;
+                  height: 12px;
+                  background: #ddd;
+                  margin-right: 5px;
+                }
+
+                .bottom-time {
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  font-size: 15px;
+                  color: #999;
+                  /* padding-top: 10px; */
+                  border-top: 1px dashed #eee;
+                }
+
+                @media (max-width: 1200px) {
+                  .course-grid {
+                    grid-template-columns: repeat(3, 1fr);
+                  }
+                }
+
+                @media (max-width: 992px) {
+                  .course-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                  }
+                }
+
+                @media (max-width: 576px) {
+                  .course-grid {
+                    grid-template-columns: 1fr;
+                  }
+                }
+              </style>
+
+              <div class="section-header">
+                <h2 class="section-title">
+                  <span class="title-icon"></span>
+                  推荐课程
+                </h2>
+                <div class="category-tabs">
+                  <a class="tab-item active">最新课程</a>
+                  <a class="tab-item">最热课程</a>
+                  <a class="tab-item">微课课程</a>
+                </div>
+              </div>
+              <div class="course-grid">
+                <div class="course-card" onclick="window.location.href='course_playback.html'" style="cursor: pointer;">
+                  <div class="ke-content">
+                    <img
+                      src="../../../resource/image/show/n62357081logo.png"
+                      class="common-lt-image-wrap"
+                      alt="外事迎送礼仪之对待迎送的态度"
+                    />
+                    <h3 class="column-title">外事迎送礼仪之对待迎送的态度</h3>
+                    <div class="news">
+                      <span>主讲教师：周加李</span>
+                      <span class="teacher"
+                        >外交学院外交学与外事管理系副教授</span
+                      >
+                    </div>
+                    <div class="bottom-time">
+                      <span>发布时间：2024-04-23</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="course-card" onclick="window.location.href='course_playback.html'" style="cursor: pointer;">
+                  <div class="ke-content">
+                    <img
+                      src="../../../resource/image/show/n62357091logo.png"
+                      class="common-lt-image-wrap"
+                      alt="外事迎送礼仪之迎宾中的民族特色"
+                    />
+                    <h3 class="column-title">外事迎送礼仪之迎宾中的民族特色</h3>
+                    <div class="news">
+                      <span>主讲教师：周加李</span>
+                      <span class="teacher"
+                        >外交学院外交学与外事管理系副教授</span
+                      >
+                    </div>
+                    <div class="bottom-time">
+                      <span>发布时间：2024-04-23</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="course-card" onclick="window.location.href='course_playback.html'" style="cursor: pointer;">
+                  <div class="ke-content">
+                    <img
+                      src="../../../resource/image/show/n62357041logo.png"
+                      class="common-lt-image-wrap"
+                      alt="外事礼仪的思维"
+                    />
+                    <h3 class="column-title">外事礼仪的思维</h3>
+                    <div class="news">
+                      <span>主讲教师：周加李</span>
+                      <span class="teacher"
+                        >外交学院外交学与外事管理系副教授</span
+                      >
+                    </div>
+                    <div class="bottom-time">
+                      <span>发布时间：2024-04-01</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="course-card" onclick="window.location.href='course_playback.html'" style="cursor: pointer;">
+                  <div class="ke-content">
+                    <img
+                      src="../../../resource/image/show/n62357071logo.png"
+                      class="common-lt-image-wrap"
+                      alt="外事迎送礼仪之迎送宾的礼仪规范"
+                    />
+                    <h3 class="column-title">外事迎送礼仪之迎送宾的礼仪规范</h3>
+                    <div class="news">
+                      <span>主讲教师：周加李</span>
+                      <span class="teacher"
+                        >外交学院外交学与外事管理系副教授</span
+                      >
+                    </div>
+                    <div class="bottom-time">
+                      <span>发布时间：2024-04-01</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="course-card" onclick="window.location.href='course_playback.html'" style="cursor: pointer;">
+                  <div class="ke-content">
+                    <img
+                      src="../../../resource/image/show/n62357031logo.png"
+                      class="common-lt-image-wrap"
+                      alt="外事礼仪的基本原则"
+                    />
+                    <h3 class="column-title">外事礼仪的基本原则</h3>
+                    <div class="news">
+                      <span>主讲教师：周加李</span>
+                      <span class="teacher"
+                        >外交学院外交学与外事管理系副教授</span
+                      >
+                    </div>
+                    <div class="bottom-time">
+                      <span>发布时间：2024-03-11</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="course-card" onclick="window.location.href='course_playback.html'" style="cursor: pointer;">
+                  <div class="ke-content">
+                    <img
+                      src="../../../resource/image/show/n62357021logo.png"
+                      class="common-lt-image-wrap"
+                      alt="外事人员的基本素质"
+                    />
+                    <h3 class="column-title">外事人员的基本素质</h3>
+                    <div class="news">
+                      <span>主讲教师：周加李</span>
+                      <span class="teacher"
+                        >外交学院外交学与外事管理系副教授</span
+                      >
+                    </div>
+                    <div class="bottom-time">
+                      <span>发布时间：2024-03-11</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="course-card" onclick="window.location.href='course_playback.html'" style="cursor: pointer;">
+                  <div class="ke-content">
+                    <img
+                      src="../../../resource/image/show/n62357051logo.png"
+                      class="common-lt-image-wrap"
+                      alt="外事迎送礼仪之邀请与答复礼仪"
+                    />
+                    <h3 class="column-title">外事迎送礼仪之邀请与答复礼仪</h3>
+                    <div class="news">
+                      <span>主讲教师：周加李</span>
+                      <span class="teacher"
+                        >外交学院外交学与外事管理系副教授</span
+                      >
+                    </div>
+                    <div class="bottom-time">
+                      <span>发布时间：2024-03-05</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="course-card" onclick="window.location.href='course_playback.html'" style="cursor: pointer;">
+                  <div class="ke-content">
+                    <img
+                      src="../../../resource/image/show/n62357061logo.png"
+                      class="common-lt-image-wrap"
+                      alt="外事迎送礼仪之迎送规格的确定"
+                    />
+                    <h3 class="column-title">外事迎送礼仪之迎送规格的确定</h3>
+                    <div class="news">
+                      <span>主讲教师：周加李</span>
+                      <span class="teacher"
+                        >外交学院外交学与外事管理系副教授</span
+                      >
+                    </div>
+                    <div class="bottom-time">
+                      <span>发布时间：2024-03-05</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <script>
+              // 标签切换交互
+              document.addEventListener("DOMContentLoaded", function () {
+                const tabItems = document.querySelectorAll(
+                  ".category-tabs .tab-item"
+                );
+                tabItems.forEach((tab) => {
+                  tab.addEventListener("click", function () {
+                    tabItems.forEach((item) => item.classList.remove("active"));
+                    this.classList.add("active");
+                  });
+                });
+              });
+            </script>
+          </div>
+
+          <!-- 最新专栏 -->
+          <section class="column-section section-block">
+            <div class="section-header">
+              <h2 class="section-title">
+                <span class="title-icon"></span>
+                最新专栏
+              </h2>
+              <a href="#" class="more-link"
+                >更多 <i class="fa fa-angle-right"></i
+              ></a>
+            </div>
+            <div class="column-grid" style="gap: 10px">
+              <div class="column-card">
+                <div class="column-image">
+                  <img
+                    src="http://cdn-zwy.gwypx.com.cn/uploads/001.001.A06/2025/11/6/b3097e9d-1473-4e6a-bbd2-b420e87e599e.png"
+                    alt="认真学习贯彻习近平文化思想专栏"
+                  />
+                  <span class="column-tag">系列专栏</span>
+                </div>
+                <div class="column-info">
+                  <h3 class="column-title">认真学习贯彻习近平文化思想专栏</h3>
+                  <p class="column-desc">
+                    深入学习领会习近平文化思想，把握新时代文化建设要求
+                  </p>
+                  <div class="column-meta">
+                    <span><i class="fa fa-book"></i> 24篇文章</span>
+                    <span><i class="fa fa-eye"></i> 8.2万阅读</span>
+                  </div>
+                </div>
+              </div>
+              <div class="column-card">
+                <div class="column-image">
+                  <img
+                    src="http://cdn-zwy.gwypx.com.cn/uploads/001.001.A06/2025/7/23/806a0d3d-ef0f-4133-bdf9-89f3465b7abe.png"
+                    alt="加强政治训练 提高政治能力专栏"
+                  />
+                  <span class="column-tag">视频专栏</span>
+                </div>
+                <div class="column-info">
+                  <h3 class="column-title">加强政治训练 提高政治能力专栏</h3>
+                  <p class="column-desc">
+                    提升政治判断力、政治领悟力、政治执行力的实践路径
+                  </p>
+                  <div class="column-meta">
+                    <span><i class="fa fa-video-camera"></i> 18集视频</span>
+                    <span><i class="fa fa-eye"></i> 6.5万观看</span>
+                  </div>
+                </div>
+              </div>
+              <div class="column-card">
+                <div class="column-image">
+                  <img
+                    src="../../../resource/image/show/20240716.jpg"
+                    alt="党的二十届三中全会精神解读专栏"
+                  />
+                  <span class="column-tag">解读专栏</span>
+                </div>
+                <div class="column-info">
+                  <h3 class="column-title">党的二十届三中全会精神解读专栏</h3>
+                  <p class="column-desc">
+                    全面解读二十届三中全会精神，把握改革发展方向
+                  </p>
+                  <div class="column-meta">
+                    <span><i class="fa fa-file-text"></i> 15篇解读</span>
+                    <span><i class="fa fa-eye"></i> 7.3万阅读</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- JS INCLUDE -->
+    <script src="../../../defaults/plugin/jquery/jquery.min.js"></script>
+    <script src="../../../defaults/plugin/swiper/swiper.min.js"></script>
+    <script src="../../../defaults/css/common/mcustomscrollbar/jquery.mCustomScrollbar.concat.min.js"></script>
+    <script>
+      // 自动调整高度逻辑
+      function resetHeight() {
+        const container = document.querySelector('.uf-home-page') || document.body;
+        // 使用 offsetHeight 或 scrollHeight，但要避免包含 100vh 的影响
+        const height = container.scrollHeight;
+        
+        if (window.parent) {
+            window.parent.postMessage({
+                type: 'resize',
+                height: height + 20
+            }, '*');
+        }
+      }
+
+      // 监听内容变化
+      const resizeObserver = new ResizeObserver(entries => {
+        window.requestAnimationFrame(() => {
+            resetHeight();
+        });
+      });
+      
+      // 监听容器而不是 body，避免 body 的 100% 高度导致死循环
+      const container = document.querySelector('.uf-home-page') || document.body;
+      resizeObserver.observe(container);
+      
+      // 初始加载触发
+      window.addEventListener('load', resetHeight);
+
+      // 监听来自父页面的消息
+      window.addEventListener('message', function(event) {
+        if (event.data && event.data.type === 'requestHeight') {
+            resetHeight();
+        }
+      });
+    </script>
+  </body>
+</html>

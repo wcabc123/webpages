@@ -1,0 +1,544 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网络学习矩阵</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ECharts库 -->
+    <script src="../../../resource/html/front/data_center/js/echarts.min.js"></script>
+    <!-- 中国地图数据 -->
+    <script src="../../../resource/html/front/data_center/js/china.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #22518d 0%, #22518d 100%);
+            color: white;
+            padding: 20px 0;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .page-header h2 {
+            color: #22518d;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+        }
+
+        .stat-item i {
+            color: #22518d;
+            font-size: 18px;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #22518d;
+            margin-left: 5px;
+        }
+
+        .map-container {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 20px;
+        }
+
+        .map-main {
+            flex: 4;
+        }
+
+        #chinaMapChart {
+            width: 100%;
+            height: 600px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+
+        .sidebar {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sidebar-card {
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 10px;
+            border: 1px solid #eee;
+        }
+
+        .sidebar-card h3 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 5px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .legend-items {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-circle {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .legend-circle.active {
+            background: #22518d;
+            border: 2px solid #22518d;
+        }
+
+        .legend-circle.inactive {
+            background: #e0e0e0;
+            border: 2px solid #bbb;
+        }
+
+        .province-detail {
+            display: none;
+        }
+
+        .province-detail.active {
+            display: block;
+        }
+
+        .detail-title {
+            color: #22518d;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .detail-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+        }
+
+        .detail-label {
+            color: #666;
+        }
+
+        .detail-value {
+            font-weight: 500;
+        }
+
+        .hot-provinces {
+            margin-top: 15px;
+        }
+
+        .province-rank {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+        }
+
+        .rank-number {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background: #22518d;
+            color: white;
+            text-align: center;
+            line-height: 20px;
+            border-radius: 50%;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        @media (max-width: 992px) {
+            .map-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                overflow-x: auto;
+                padding-bottom: 10px;
+            }
+
+            .sidebar-card {
+                min-width: 250px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .main-content {
+                padding: 15px;
+            }
+
+            #chinaMapChart {
+                height: 400px;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .sidebar {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+            <div class="map-container">
+                <div class="map-main">
+                    <!-- ECharts中国地图容器 -->
+                    <div id="chinaMapChart"></div>
+                </div>
+
+                <div class="sidebar">
+
+                    <!-- 省份详情 -->
+                    <div class="sidebar-card province-detail" id="provinceDetail">
+                        <!-- <h3>省份详情</h3> -->
+                        <h4 class="detail-title" id="detailProvinceName">北京市</h4>
+                        <div class="detail-list">
+                            <div class="detail-item">
+                                <span class="detail-label">行政区划代码：</span>
+                                <span class="detail-value" id="detailCode">110000</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">学习中心数量：</span>
+                                <span class="detail-value" id="detailCenters">8个</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">注册学员：</span>
+                                <span class="detail-value" id="detailStudents">32,500人</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">开通时间：</span>
+                                <span class="detail-value" id="detailDate">2020-01-15</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">最近更新：</span>
+                                <span class="detail-value" id="detailUpdate">2024-11-28</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 热门省份 -->
+                    <div class="sidebar-card hot-provinces">
+                        <h3>热门学习省份</h3>
+                        <div class="province-rank">
+                            <span><span class="rank-number">1</span>北京市</span>
+                            <span class="detail-value">32,500人</span>
+                        </div>
+                        <div class="province-rank">
+                            <span><span class="rank-number">2</span>江苏省</span>
+                            <span class="detail-value">28,700人</span>
+                        </div>
+                        <div class="province-rank">
+                            <span><span class="rank-number">3</span>广东省</span>
+                            <span class="detail-value">26,300人</span>
+                        </div>
+                        <div class="province-rank">
+                            <span><span class="rank-number">4</span>上海市</span>
+                            <span class="detail-value">24,500人</span>
+                        </div>
+                        <div class="province-rank">
+                            <span><span class="rank-number">5</span>浙江省</span>
+                            <span class="detail-value">22,800人</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer">
+                <p>数据更新时间：2024年11月30日 | 全国统战网络学习平台 © 2024</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化ECharts地图
+        document.addEventListener('DOMContentLoaded', function () {
+            // 初始化ECharts实例
+            const chartDom = document.getElementById('chinaMapChart');
+            const myChart = echarts.init(chartDom);
+
+            // 省份数据
+            const provinceData = [
+                { name: '北京', value: 8, code: '110000', students: 32500, date: '2020-01-15', update: '2024-11-28' },
+                { name: '天津', value: 5, code: '120000', students: 18700, date: '2020-02-10', update: '2024-11-25' },
+                { name: '河北', value: 12, code: '130000', students: 42300, date: '2020-03-05', update: '2024-11-20' },
+                { name: '山西', value: 7, code: '140000', students: 21500, date: '2020-03-20', update: '2024-11-18' },
+                { name: '内蒙古', value: 6, code: '150000', students: 16800, date: '2020-04-10', update: '2024-11-15' },
+                { name: '辽宁', value: 9, code: '210000', students: 25600, date: '2020-02-25', update: '2024-11-22' },
+                { name: '吉林', value: 5, code: '220000', students: 14200, date: '2020-04-05', update: '2024-11-10' },
+                { name: '黑龙江', value: 7, code: '230000', students: 18300, date: '2020-03-15', update: '2024-11-12' },
+                { name: '上海', value: 7, code: '310000', students: 28700, date: '2020-01-20', update: '2024-11-29' },
+                { name: '江苏', value: 15, code: '320000', students: 38500, date: '2020-01-25', update: '2024-11-30' },
+                { name: '浙江', value: 11, code: '330000', students: 32800, date: '2020-02-05', update: '2024-11-28' },
+                { name: '安徽', value: 8, code: '340000', students: 20500, date: '2020-03-10', update: '2024-11-20' },
+                { name: '福建', value: 9, code: '350000', students: 24200, date: '2020-02-15', update: '2024-11-25' },
+                { name: '江西', value: 6, code: '360000', students: 17800, date: '2020-03-25', update: '2024-11-18' },
+                { name: '山东', value: 14, code: '370000', students: 36500, date: '2020-02-10', update: '2024-11-26' },
+                { name: '河南', value: 13, code: '410000', students: 32400, date: '2020-02-20', update: '2024-11-24' },
+                { name: '湖北', value: 10, code: '420000', students: 26800, date: '2020-03-01', update: '2024-11-22' },
+                { name: '湖南', value: 9, code: '430000', students: 23500, date: '2020-03-15', update: '2024-11-20' },
+                { name: '广东', value: 16, code: '440000', students: 42300, date: '2020-01-30', update: '2024-11-29' },
+                { name: '广西', value: 7, code: '450000', students: 16500, date: '2020-04-01', update: '2024-11-15' },
+                { name: '海南', value: 3, code: '460000', students: 8500, date: '2020-05-01', update: '2024-11-05' },
+                { name: '重庆', value: 6, code: '500000', students: 21300, date: '2020-02-15', update: '2024-11-25' },
+                { name: '四川', value: 12, code: '510000', students: 28600, date: '2020-03-05', update: '2024-11-22' },
+                { name: '贵州', value: 5, code: '520000', students: 13200, date: '2020-04-15', update: '2024-11-10' },
+                { name: '云南', value: 6, code: '530000', students: 15800, date: '2020-04-20', update: '2024-11-12' },
+                { name: '西藏', value: 2, code: '540000', students: 4500, date: '2020-06-01', update: '2024-11-01' },
+                { name: '陕西', value: 8, code: '610000', students: 19800, date: '2020-03-10', update: '2024-11-18' },
+                { name: '甘肃', value: 4, code: '620000', students: 11200, date: '2020-04-25', update: '2024-11-08' },
+                { name: '青海', value: 2, code: '630000', students: 5800, date: '2020-05-15', update: '2024-11-03' },
+                { name: '宁夏', value: 2, code: '640000', students: 6500, date: '2020-05-10', update: '2024-11-05' },
+                { name: '新疆', value: 4, code: '650000', students: 9800, date: '2020-05-20', update: '2024-11-01' },
+                { name: '台湾', value: 0, code: '710000', students: 0, date: '暂未开通', update: '无' },
+                { name: '香港', value: 0, code: '810000', students: 0, date: '暂未开通', update: '无' },
+                { name: '澳门', value: 0, code: '820000', students: 0, date: '暂未开通', update: '无' }
+            ];
+
+            // 地图配置项
+            const option = {
+                title: {
+                    // text: '网络学习矩阵',
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 30,
+                        fontWeight: 'bold',
+                        color: '#22518d'
+                    }
+                },
+                tooltip: {
+                    trigger: 'item',
+                    formatter: function (params) {
+                        const data = params.data;
+                        if (data.value > 0) {
+                            return `<div style="font-size:14px;">
+                                <strong>${data.name}</strong><br/>
+                                学习中心：${data.value}个<br/>
+                                注册学员：${data.students.toLocaleString()}人<br/>
+                                开通时间：${data.date}
+                            </div>`;
+                        } else {
+                            return `<div style="font-size:14px;">
+                                <strong>${data.name}</strong><br/>
+                                暂未开通学习中心
+                            </div>`;
+                        }
+                    }
+                },
+                visualMap: {
+                    min: 0,
+                    max: 20,
+                    left: 'left',
+                    top: 'bottom',
+                    text: ['学习中心数量', ''],
+                    calculable: true,
+                    inRange: {
+                        color: ['#e0e0e0', '#ff9999', '#ff6666', '#22518d']
+                    },
+                    textStyle: {
+                        color: '#333'
+                    }
+                },
+                series: [
+                    {
+                        name: '学习中心数量',
+                        type: 'map',
+                        mapType: 'china',
+                        roam: true, // 允许缩放和拖动
+                        zoom: 1.1,
+                        label: {
+                            show: true, // 显示省份名称
+                            fontSize: 12,
+                            color: '#333'
+                        },
+                        emphasis: {
+                            label: {
+                                color: 'white',
+                                fontSize: 14
+                            },
+                            itemStyle: {
+                                areaColor: '#ff6b6b'
+                            }
+                        },
+                        data: provinceData,
+                        selectedMode: 'single', // 单选模式
+                        itemStyle: {
+                            areaColor: '#f0f0f0',
+                            borderColor: '#999',
+                            borderWidth: 1
+                        }
+                    },
+                    {
+                        name: '学习中心分布',
+                        type: 'scatter',
+                        coordinateSystem: 'geo',
+                        data: provinceData.filter(item => item.value > 0).map(item => {
+                            return {
+                                name: item.name,
+                                value: [item.name, item.value * 2],
+                                symbolSize: item.value * 2 + 10 // 根据数量调整圆圈大小
+                            };
+                        }),
+                        symbol: 'circle',
+                        itemStyle: {
+                            color: '#22518d',
+                            opacity: 0.7
+                        }
+                    }
+                ]
+            };
+
+            // 设置配置项并渲染
+            myChart.setOption(option);
+
+            // 监听省份点击事件
+            myChart.on('click', function (params) {
+                if (params.componentType === 'series') {
+                    const provinceName = params.name;
+                    const detail = provinceData.find(item => item.name === provinceName);
+
+                    if (detail) {
+                        document.getElementById('provinceDetail').classList.add('active');
+                        document.getElementById('detailProvinceName').textContent = detail.name + '学习中心详情';
+                        document.getElementById('detailCode').textContent = detail.code;
+                        document.getElementById('detailCenters').textContent = detail.value + '个';
+                        document.getElementById('detailStudents').textContent = detail.students.toLocaleString() + '人';
+                        document.getElementById('detailDate').textContent = detail.date;
+                        document.getElementById('detailUpdate').textContent = detail.update;
+                    }
+                }
+            });
+
+            // 响应窗口大小变化
+            window.addEventListener('resize', function () {
+                myChart.resize();
+            });
+
+            // 默认显示第一个省份详情
+            document.getElementById('provinceDetail').classList.add('active');
+        });
+          // 自动调整高度逻辑
+      function resetHeight() {
+        const height = Math.max(
+            document.body.scrollHeight,
+            document.documentElement.scrollHeight,
+            document.body.offsetHeight,
+            document.documentElement.offsetHeight
+        );
+        
+        if (window.parent) {
+            window.parent.postMessage({
+                type: 'resize',
+                height: height + 20
+            }, '*');
+        }
+      }
+
+      // 监听内容变化
+      const resizeObserver = new ResizeObserver(entries => {
+        window.requestAnimationFrame(() => {
+            resetHeight();
+        });
+      });
+      resizeObserver.observe(document.body);
+      
+      // 初始加载触发
+      window.addEventListener('load', resetHeight);
+
+      // 监听来自父页面的消息
+      window.addEventListener('message', function(event) {
+        if (event.data && event.data.type === 'requestHeight') {
+            resetHeight();
+        }
+      });
+    </script>
+  </body>
+
+</html>
